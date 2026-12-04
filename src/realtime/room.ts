@@ -52,6 +52,8 @@ interface RoomState {
   secrets: GuestSecret[];
   requests: Record<string, PlayerPrompt>;
   notice: { text: string; tone: 'ok' | 'error'; at: number } | null;
+  /** Gast: verwendetes eigenes Profil */
+  guestProfileId: string | null;
   /** Gast: Status der Profil-Verknüpfung */
   profileLink: 'none' | 'pending' | 'ok' | 'failed';
   /** Gast: Anzahl wartender Nachrichten (Verbindung unterbrochen) */
@@ -73,6 +75,7 @@ export const useRoom = create<RoomState>()(() => ({
   secrets: [],
   requests: {},
   notice: null,
+  guestProfileId: null,
   profileLink: 'none',
   queued: 0,
 }));
@@ -326,12 +329,13 @@ export async function startHosting(code: string): Promise<void> {
   }
 }
 
-export function stopHosting(): void {
+/** final = Abend endet (Gäste speichern die Ergebnisse); false = nur unterbrochen. */
+export function stopHosting(final = true): void {
   if (useRoom.getState().role === 'host' && transport) {
     const st = buildState();
     const s = useSession.getState().session;
     // Ergebnisse gehen am Ende an alle Gäste (nur Namen, Punkte, Spiele – keine Fotos)
-    if (st) transport.send({ t: 'state', state: { ...st, ended: true, event: null, music: [], summary: s ? { ...buildEvening(s), history: [] } : undefined } });
+    if (st) transport.send({ t: 'state', state: { ...st, ended: true, event: null, music: [], summary: s && final ? { ...buildEvening(s), history: [] } : undefined } });
   }
   teardown();
   useRoom.setState({ role: 'none', status: 'idle', code: null, responses: {}, screen: null, event: null });
@@ -546,6 +550,7 @@ export async function joinRoom(code: string, name: string, profile?: { card: Pro
     requests: {},
     kind: transportKind(),
     profileLink: 'none',
+    guestProfileId: profile?.card.id ?? null,
     queued: 0,
   });
   try {

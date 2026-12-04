@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, SkipForward, X, Play, Shuffle } from 'lucide-react';
 import { useGameState, useSession } from '@/store/session';
 import { useSettings } from '@/store/settings';
+import { useProfiles } from '@/store/profiles';
 import { useCustom, type CustomKey } from '@/store/custom';
 import { drawIndex, pick, randInt } from '@/lib/random';
 import { playSound } from '@/lib/sound';
@@ -97,7 +98,7 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
   const [s, set] = useGameState<S>(stateKey + ':card', () => ({
     started: false,
     filters: config.filterOptions ?? [],
-    hideSensitive: settings.hideSensitive,
+    hideSensitive: settings.hideSensitive || session.players.some((p) => !!p.profileId && !!useProfiles.getState().profiles.find((x) => x.id === p.profileId)?.settings.hideSensitive),
     timerSec: config.timer ?? 0,
     intro: config.intro ? pick(config.intro.options) : '',
     used: {},

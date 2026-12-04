@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Users, Smartphone, Shuffle, Trash2, Play } from 'lucide-react';
+import { Users, Smartphone, Shuffle, Trash2, Play, X, UserCheck } from 'lucide-react';
 import { PageHeader } from '@/components/Layout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,12 @@ import { startHosting, stopHosting } from '@/realtime/room';
 import { onlineConfigured } from '@/realtime/transport';
 import type { Difficulty, SessionMode } from '@/types';
 import { cn } from '@/lib/cn';
+import { Avatar } from '@/components/Avatar';
+import { useProfiles, profileLabel } from '@/store/profiles';
+import { useGroups } from '@/store/groups';
+
+/** null = neues Profil anlegen · 'gast' = ohne Profil · sonst Profil-ID */
+type RowLink = string | null;
 
 export default function Setup() {
   const nav = useNavigate();
@@ -28,7 +34,15 @@ export default function Setup() {
 
   const [groupName, setGroupName] = useState('');
   const [mode, setMode] = useState<SessionMode>('shared');
-  const [names, setNames] = useState<string[]>(() => Array.from({ length: settings.defaultPlayers }, () => ''));
+  const profiles = useProfiles((s) => s.profiles);
+  const createProfile = useProfiles((s) => s.create);
+  const groups = useGroups((s) => s.groups);
+  const ensureGroup = useGroups((s) => s.ensure);
+  const ownProfiles = profiles.filter((p) => p.secret);
+  const me = ownProfiles.find((p) => p.isMe);
+  const [names, setNames] = useState<string[]>(() => Array.from({ length: settings.defaultPlayers }, (_, i) => (i === 0 && me ? me.name : '')));
+  const [links, setLinks] = useState<RowLink[]>(() => Array.from({ length: settings.defaultPlayers }, (_, i) => (i === 0 && me ? me.id : null)));
+  const [saveProfiles, setSaveProfiles] = useState(true);
   const [cat, setCat] = useState<CategoryId | 'alle'>('alle');
   const [selected, setSelected] = useState<string[]>(preselect && getGame(preselect) ? [preselect] : []);
   const [difficulty, setDifficulty] = useState<Difficulty>('mittel');
@@ -40,13 +54,38 @@ export default function Setup() {
   const minNames = mode === 'multi' ? 1 : MIN_PLAYERS;
   const games = useMemo(() => allGames().filter((g) => cat === 'alle' || g.category === cat), [cat]);
 
-  const setCount = (n: number) => setNames((prev) => (n > prev.length ? [...prev, ...Array(n - prev.length).fill('')] : prev.slice(0, n)));
+  const setCount = (n: number) => {
+    setNames((prev) => (n > prev.length ? [...prev, ...Array(n - prev.length).fill('')] : prev.slice(0, n)));
+    setLinks((prev) => (n > prev.length ? [...prev, ...Array(n - prev.length).fill(null)] : prev.slice(0, n)));
+  };
+  const usedIds = links.filter((l): l is string => !!l && l !== 'gast');
+  const pickProfile = (id: string) => {
+    const p = profiles.find((x) => x.id === id);
+    if (!p || usedIds.includes(id)) return;
+    const idx = names.findIndex((n, i) => !n.trim() && links[i] === null);
+    if (idx >= 0) {
+      setNames(names.map((n, i) => (i === idx ? p.name : n)));
+      setLinks(links.map((l, i) => (i === idx ? p.id : l)));
+    } else if (names.length < MAX_PLAYERS) {
+      setNames([...names, p.name]);
+      setLinks([...links, p.id]);
+    }
+  };
+  const setRowName = (i: number, v: string) => {
+    setNames(names.map((x, j) => (j === i ? v : x)));
+    // Wer den Namen ändert, löst die Profil-Verknüpfung – ein Name allein übernimmt nie ein Profil
+    if (links[i] && links[i] !== 'gast') setLinks(links.map((l, j) => (j === i ? null : l)));
+  };
+  const removeRow = (i: number) => {
+    setNames(names.filter((_, j) => j !== i));
+    setLinks(links.filter((_, j) => j !== i));
+  };
 
   const validate = (): string | null => {
     const filled = mode === 'multi' ? names.map((n) => n.trim()).filter(Boolean) : names.map((n, i) => n.trim() || `Spieler ${i + 1}`);
     if (mode === 'multi' && !names[0]?.trim()) return 'Bitte gib deinen Namen als Gastgeber ein.';
     const lower = filled.map((n) => n.toLowerCase());
-    if (new Set(lower).size !== lower.length) return 'Jeder Name darf nur einmal vorkommen.';
+    if (new Set(lower).size !== lower.length) return 'Zwei Personen heißen gleich – bitte für heute unterscheiden (z. B. „Max K.“ und „Max B.“). Ihre Profile bleiben trotzdem getrennt.';
     if (filled.length < minNames) return `Mindestens ${minNames} Personen.`;
     return null;
   };
@@ -54,12 +93,26 @@ export default function Setup() {
   const start = async () => {
     const err = validate();
     if (err) return setError(err);
-    const players = mode === 'multi'
-      ? names.map((n) => n.trim()).filter(Boolean).map((n, i) => makePlayer(n, i, i === 0 ? { isHost: true } : {}))
-      : names.map((n, i) => makePlayer(n.trim() || `Spieler ${i + 1}`, i));
+    const rows = names
+      .map((n, i) => ({ name: n.trim(), link: links[i] ?? null }))
+      .filter((r) => (mode === 'multi' ? !!r.name : true))
+      .map((r, i) => ({ ...r, name: r.name || `Spieler ${i + 1}` }));
+    const players = rows.map((r, i) => {
+      const extra = mode === 'multi' && i === 0 ? { isHost: true } : {};
+      if (r.link && r.link !== 'gast') {
+        const p = profiles.find((x) => x.id === r.link);
+        if (p) return makePlayer(p.name, i, { ...extra, profileId: p.id, avatar: p.avatar, color: p.color });
+      }
+      // Platzhalter „Spieler N“ und Gäste bekommen kein Profil
+      const placeholder = !names[i]?.trim();
+      if (r.link === 'gast' || !saveProfiles || placeholder) return makePlayer(r.name, i, extra);
+      const p = createProfile(r.name);
+      return makePlayer(p.name, i, { ...extra, profileId: p.id, color: p.color });
+    });
+    const group = ensureGroup(groupName.trim() || 'Unsere Runde');
     const playlist = selected.length ? selected : sample(games, 5).map((g) => g.id);
     const code = mode === 'multi' ? roomCode() : undefined;
-    startSession({ groupName, mode, players, scoringEnabled: scoring, difficulty, timeLimitMin: timeLimit, playlist, roomCode: code });
+    startSession({ groupName: group.name, groupId: group.id, mode, players, scoringEnabled: scoring, difficulty, timeLimitMin: timeLimit, playlist, roomCode: code });
     if (code) {
       await startHosting(code);
       nav('/runde');
@@ -76,7 +129,16 @@ export default function Setup() {
       <div className="grid gap-4">
         <Card>
           <Label>Gruppenname</Label>
-          <Input placeholder="z. B. Unsere Trinkrunde" value={groupName} maxLength={40} onChange={(e) => setGroupName(e.target.value)} />
+          <Input placeholder="z. B. Unsere Spielerunde" value={groupName} maxLength={40} onChange={(e) => setGroupName(e.target.value)} list="pz-groups" />
+          <datalist id="pz-groups">{groups.map((g) => <option key={g.id} value={g.name} />)}</datalist>
+          {groups.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {groups.slice(-6).map((g) => (
+                <button key={g.id} type="button" onClick={() => setGroupName(g.name)} className={cn('h-8 px-3 rounded-full border text-sm', groupName.trim().toLowerCase() === g.name.toLowerCase() ? 'border-neon-cyan bg-neon-cyan/15' : 'border-line bg-surface-2 text-muted')}>{g.name}</button>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-muted mt-2">Gleicher Gruppenname = gleiche Erinnerungs-Sammlung und Statistik.</p>
         </Card>
 
         <Card>
@@ -107,16 +169,48 @@ export default function Setup() {
             <Label hint={mode === 'multi' ? 'Du bist Gastgeber. Weitere Personen treten mit ihren Handys bei – oder du trägst Personen ohne Handy hier ein.' : undefined}>{mode === 'multi' ? 'Personen an diesem Gerät' : 'Anzahl Spieler'}</Label>
             <Stepper value={names.length} min={minNames} max={MAX_PLAYERS} onChange={setCount} />
           </div>
-          <div className="grid gap-2">
-            {names.map((n, i) => (
-              <div key={i} className="flex gap-2">
-                <Input placeholder={mode === 'multi' && i === 0 ? 'Dein Name (Gastgeber)' : `Spieler ${i + 1}`} value={n} maxLength={24} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
-                {names.length > minNames && (
-                  <button className="w-12 shrink-0 rounded-2xl bg-surface-2 border border-line flex items-center justify-center text-muted" onClick={() => setNames(names.filter((_, j) => j !== i))} aria-label="Spieler entfernen"><Trash2 size={18} /></button>
-                )}
+          {ownProfiles.length > 0 && (
+            <div className="mb-3">
+              <div className="text-xs text-muted mb-1.5">Gespeicherte Profile antippen:</div>
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                {ownProfiles.map((p) => {
+                  const used = usedIds.includes(p.id);
+                  return (
+                    <button key={p.id} type="button" disabled={used} onClick={() => pickProfile(p.id)} className={cn('flex items-center gap-1.5 h-10 pl-1 pr-3 rounded-full border text-sm font-semibold shrink-0', used ? 'border-neon-cyan/50 bg-neon-cyan/10 opacity-60' : 'border-line bg-surface-2 hover:border-neon-violet')}>
+                      <Avatar name={p.name} color={p.color} avatar={p.avatar} size={28} /> {profileLabel(p, profiles)}{used && ' ✓'}
+                    </button>
+                  );
+                })}
               </div>
-            ))}
+            </div>
+          )}
+          <div className="grid gap-2">
+            {names.map((n, i) => {
+              const link = links[i] ?? null;
+              const linked = link && link !== 'gast' ? profiles.find((p) => p.id === link) : undefined;
+              return (
+                <div key={i} className="flex gap-2 items-center">
+                  {linked ? (
+                    <div className="flex-1 h-12 rounded-2xl bg-surface-2 border border-neon-cyan/50 flex items-center gap-2 px-2">
+                      <Avatar name={linked.name} color={linked.color} avatar={linked.avatar} size={32} />
+                      <span className="flex-1 font-semibold truncate">{linked.name}</span>
+                      <span className="text-xs text-neon-cyan flex items-center gap-1"><UserCheck size={14} /> Profil</span>
+                      <button type="button" className="p-1 text-muted" aria-label="Profil-Verknüpfung lösen" onClick={() => { setLinks(links.map((l, j) => (j === i ? null : l))); setNames(names.map((x, j) => (j === i ? '' : x))); }}><X size={16} /></button>
+                    </div>
+                  ) : (
+                    <>
+                      <Input placeholder={mode === 'multi' && i === 0 ? 'Dein Name (Gastgeber)' : `Spieler ${i + 1}`} value={n} maxLength={24} onChange={(e) => setRowName(i, e.target.value)} />
+                      <button type="button" onClick={() => setLinks(links.map((l, j) => (j === i ? (l === 'gast' ? null : 'gast') : l)))} className={cn('h-12 px-3 shrink-0 rounded-2xl border text-xs font-semibold', link === 'gast' ? 'border-amber-400/60 bg-amber-400/10 text-amber-100' : 'border-line bg-surface-2 text-muted')} aria-pressed={link === 'gast'} title="Gäste werden nicht als Profil gespeichert">Gast</button>
+                    </>
+                  )}
+                  {names.length > minNames && (
+                    <button className="w-12 h-12 shrink-0 rounded-2xl bg-surface-2 border border-line flex items-center justify-center text-muted" onClick={() => removeRow(i)} aria-label="Spieler entfernen"><Trash2 size={18} /></button>
+                  )}
+                </div>
+              );
+            })}
           </div>
+          <div className="mt-3"><Toggle checked={saveProfiles} onChange={setSaveProfiles} label="Neue Namen als Profil speichern" hint="Beim nächsten Abend einfach antippen. Gleiche Namen bekommen getrennte Profile – „Gast“ speichert nichts." /></div>
         </Card>
 
         <Card>

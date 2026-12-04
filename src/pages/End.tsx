@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { RotateCw, Home, Star } from 'lucide-react';
+import { RotateCw, Home, Star, CalendarDays, Camera } from 'lucide-react';
+import { useEvenings } from '@/store/evenings';
+import { usePhotos } from '@/store/photos';
 import { useSession } from '@/store/session';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -7,6 +9,8 @@ import { cn } from '@/lib/cn';
 export default function End() {
   const nav = useNavigate();
   const last = useSession((s) => s.archive[0]);
+  const evening = useEvenings((s) => (last ? s.evenings.find((e) => e.id === last.id) : undefined));
+  const photoCount = usePhotos((s) => (last ? s.metas.filter((m) => m.eveningId === last.id).length : 0));
   const confetti = ['🎉', '✨', '🎊', '⭐', '🥳', '🍻'];
   return (
     <div className="text-center">
@@ -34,6 +38,12 @@ export default function End() {
         <p className="text-muted mb-8">Danke fürs Spielen – heute haben alle gewonnen! 💜</p>
       )}
       <div className="grid gap-3 max-w-md mx-auto">
+        {evening && (
+          <Button size="lg" variant="secondary" icon={<CalendarDays size={20} />} onClick={() => nav(`/abende/${evening.id}`)}>
+            Abend-Chronik ansehen{evening.games.length ? ` (${evening.games.length} Spiele${photoCount ? `, ${photoCount} Fotos` : ''})` : ''}
+          </Button>
+        )}
+        {photoCount > 0 && <Button size="lg" variant="secondary" icon={<Camera size={20} />} onClick={() => nav('/erinnerungen')}>Zu unseren Erinnerungen</Button>}
         <Button size="lg" icon={<RotateCw size={20} />} onClick={() => nav('/neu')}>Nochmal spielen</Button>
         <Button size="lg" variant="secondary" icon={<Home size={20} />} onClick={() => nav('/')}>Zur Startseite</Button>
       </div>

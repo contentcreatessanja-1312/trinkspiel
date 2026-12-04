@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Pencil, Play, Plus, Shuffle, Trash2, Flag, Dices, Check } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Play, Plus, Shuffle, Trash2, Flag, Dices, Check, Camera, Sparkles, PauseCircle } from 'lucide-react';
 import { PageHeader } from '@/components/Layout';
 import { Card, SectionTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +15,9 @@ import { stopHosting } from '@/realtime/room';
 import { pick } from '@/lib/random';
 import { formatTime } from '@/lib/time';
 import { toast } from '@/components/ui/Toast';
+import { triggerPhotoChallenge, triggerSurprise } from '@/components/events/EventCenter';
+import { useProfiles } from '@/store/profiles';
+import { formatClock } from '@/lib/format';
 
 export function useTimeLeft(): number | null {
   const session = useSession((s) => s.session);
@@ -38,6 +41,10 @@ export default function Round() {
   const [endOpen, setEndOpen] = useState(false);
   const [resetScores, setResetScores] = useState(false);
   const left = useTimeLeft();
+  const [suspendOpen, setSuspendOpen] = useState(false);
+  const [showAllTimeline, setShowAllTimeline] = useState(false);
+  const profiles = useProfiles((s) => s.profiles);
+  const createProfile = useProfiles((s) => s.create);
 
   if (!session) {
     return (
@@ -73,6 +80,10 @@ export default function Round() {
           Weiter: {current.emoji} {current.name}
         </Button>
       )}
+      <div className="grid grid-cols-2 gap-3 mt-3">
+        <Button variant="secondary" icon={<Camera size={18} />} onClick={() => triggerPhotoChallenge()}>Foto-Challenge</Button>
+        <Button variant="secondary" icon={<Sparkles size={18} />} onClick={() => triggerSurprise()}>Überraschung</Button>
+      </div>
 
       {session.mode === 'multi' && <div className="mt-4"><RoomPanel /></div>}
 
@@ -114,11 +125,24 @@ export default function Round() {
             {session.players.length > 1 && <button className="p-1.5 text-muted hover:text-rose-300" onClick={() => setRemoveId(p.id)} aria-label="Entfernen"><Trash2 size={16} /></button>}
           </div>
         ))}
+        {session.players.length < MAX_PLAYERS && profiles.some((p) => p.secret && !session.players.some((x) => x.profileId === p.id)) && (
+          <div className="flex gap-2 overflow-x-auto pt-2 pb-1">
+            {profiles.filter((p) => p.secret && !session.players.some((x) => x.profileId === p.id)).map((p) => (
+              <button key={p.id} onClick={() => {
+                if (session.players.some((x) => x.name.toLowerCase() === p.name.toLowerCase())) return toast('Ein gleichnamiger Spieler ist schon dabei – bitte erst umbenennen.', 'error');
+                if (st.addPlayer(p.name, { profileId: p.id, avatar: p.avatar, color: p.color })) { st.addTimeline('join', `👋 ${p.name} ist dazugekommen`); toast(`${p.name} spielt mit`); }
+              }} className="flex items-center gap-1.5 h-9 pl-1 pr-3 rounded-full border border-line bg-surface-2 text-sm font-semibold shrink-0">
+                <Avatar name={p.name} color={p.color} avatar={p.avatar} size={24} /> + {p.name}
+              </button>
+            ))}
+          </div>
+        )}
         {session.players.length < MAX_PLAYERS && (
           <form className="flex gap-2 mt-2" onSubmit={(e) => {
             e.preventDefault();
             if (session.players.some((p) => p.name.toLowerCase() === newName.trim().toLowerCase())) return toast('Diesen Namen gibt es schon.', 'error');
-            if (st.addPlayer(newName)) { setNewName(''); toast('Spieler hinzugefügt'); }
+            const prof = createProfile(newName);
+            if (st.addPlayer(prof.name, { profileId: prof.id, color: prof.color })) { st.addTimeline('join', `👋 ${prof.name} ist dazugekommen`); setNewName(''); toast('Spieler hinzugefügt (Profil gespeichert)'); }
           }}>
             <Input placeholder="Neuer Spieler …" value={newName} maxLength={24} onChange={(e) => setNewName(e.target.value)} />
             <Button type="submit" icon={<Plus size={18} />} disabled={!newName.trim()}>Hinzufügen</Button>
@@ -135,6 +159,17 @@ export default function Round() {
         <Toggle checked={session.scoringEnabled} onChange={(v) => st.updateSession({ scoringEnabled: v })} label="Punktewertung" />
       </Card>
 
+      {(session.timeline?.length ?? 0) > 0 && (
+        <>
+          <SectionTitle action={(session.timeline?.length ?? 0) > 8 ? <Button variant="ghost" size="sm" onClick={() => setShowAllTimeline(!showAllTimeline)}>{showAllTimeline ? 'Weniger' : 'Alle'}</Button> : undefined}>Timeline des Abends</SectionTitle>
+          <Card className="grid gap-1.5 text-sm">
+            {[...(session.timeline ?? [])].reverse().slice(0, showAllTimeline ? 400 : 8).map((t) => (
+              <div key={t.id} className="flex gap-3"><span className="text-muted tabular-nums shrink-0">{formatClock(t.at)}</span><span>{t.text}</span></div>
+            ))}
+          </Card>
+        </>
+      )}
+
       {session.history.length > 0 && (
         <>
           <SectionTitle>Spielverlauf</SectionTitle>
@@ -146,13 +181,15 @@ export default function Round() {
         </>
       )}
 
-      <div className="mt-8">
+      <div className="mt-8 grid sm:grid-cols-2 gap-2">
+        <Button variant="secondary" block icon={<PauseCircle size={18} />} onClick={() => setSuspendOpen(true)}>Abend unterbrechen</Button>
         <Button variant="danger" block icon={<Flag size={18} />} onClick={() => setEndOpen(true)}>Runde beenden</Button>
       </div>
+      <ConfirmDialog open={suspendOpen} onClose={() => setSuspendOpen(false)} title="Abend unterbrechen?" text="Spielstand, Punkte und Timeline werden gespeichert. Unter „Spieleabende“ könnt ihr später genau hier weitermachen." confirmLabel="Unterbrechen" onConfirm={() => { stopHosting(false); st.suspendSession(); toast('Abend gespeichert – bis bald! 👋'); nav('/abende'); }} />
 
       <ConfirmDialog open={!!removeId} onClose={() => setRemoveId(null)} title="Spieler entfernen?" text="Die Punkte dieser Person gehen verloren." danger confirmLabel="Entfernen" onConfirm={() => removeId && st.removePlayer(removeId)} />
       <ConfirmDialog open={resetScores} onClose={() => setResetScores(false)} title="Punkte zurücksetzen?" danger confirmLabel="Zurücksetzen" onConfirm={st.resetScores} />
-      <ConfirmDialog open={endOpen} onClose={() => setEndOpen(false)} title="Runde beenden?" text="Es folgt die Siegerehrung. Die Runde wird archiviert." confirmLabel="Beenden" onConfirm={() => { st.updateSession({ ended: true }); stopHosting(); st.endSession(); nav('/ende'); }} />
+      <ConfirmDialog open={endOpen} onClose={() => setEndOpen(false)} title="Runde beenden?" text="Es folgt die Siegerehrung. Der Abend wird mit Ergebnissen, Timeline und Fotos dauerhaft gespeichert." confirmLabel="Beenden" onConfirm={() => { st.updateSession({ ended: true }); stopHosting(); st.endSession(); nav('/ende'); }} />
     </div>
   );
 }

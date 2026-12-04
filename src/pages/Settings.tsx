@@ -11,6 +11,7 @@ import { storageIsPersistent } from '@/lib/storage';
 import { onlineConfigured } from '@/realtime/transport';
 import { toast } from '@/components/ui/Toast';
 import { playSound } from '@/lib/sound';
+import { DataSettings, GroupSettings } from '@/components/settings/DataSettings';
 
 export default function Settings() {
   const s = useSettings();
@@ -18,7 +19,6 @@ export default function Settings() {
   const [key, setKey] = useState<CustomKey>('wwe');
   const [text, setText] = useState('');
   const [reset, setReset] = useState(false);
-  const [wipe, setWipe] = useState(false);
 
   return (
     <div>
@@ -27,11 +27,11 @@ export default function Settings() {
       <Card className="divide-y divide-line">
         <div className="py-3">
           <div className="font-medium mb-2">Darstellung</div>
-          <Segmented<Theme> value={s.theme} onChange={(v) => s.set({ theme: v })} options={[{ value: 'dark', label: 'Dark' }, { value: 'darker', label: 'OLED-Schwarz' }, { value: 'light', label: 'Hell' }]} />
+          <Segmented<Theme> value={s.theme} onChange={(v) => s.set({ theme: v })} options={[{ value: 'dark', label: 'Dunkel' }, { value: 'darker', label: 'OLED-Schwarz' }, { value: 'light', label: 'Hell' }]} />
         </div>
         <div className="py-3 flex items-center justify-between">
           <span className="font-medium">Sprache</span>
-          <select value={s.language} disabled className="h-10 rounded-xl bg-surface-2 border border-line px-3"><option value="de">Deutsch</option></select>
+          <span className="text-muted">Deutsch</span>
         </div>
         <Toggle checked={s.sound} onChange={(v) => s.set({ sound: v })} label="Ton aktivieren" />
         <Toggle checked={s.gameSounds} onChange={(v) => { s.set({ gameSounds: v }); if (v) setTimeout(() => playSound('success'), 50); }} label="Spielsounds" hint="Countdown-Ticks, Erfolgs- und Alarmtöne" />
@@ -59,6 +59,14 @@ export default function Settings() {
         {s.moodChecks && <Row label="Abfrageintervall"><Stepper value={s.moodIntervalMin} min={15} max={180} step={15} suffix=" Min" onChange={(v) => s.set({ moodIntervalMin: v })} /></Row>}
       </Card>
 
+      <SectionTitle>Foto-Challenges & Überraschungen</SectionTitle>
+      <Card className="divide-y divide-line">
+        <Toggle checked={s.photoChallenges} onChange={(v) => s.set({ photoChallenges: v })} label="Foto-Challenges vorschlagen" hint="Dezent, freiwillig, jederzeit überspringbar. Pausiert automatisch, wenn sich jemand nicht wohlfühlt." />
+        {s.photoChallenges && <Row label="Höchstens alle"><Stepper value={s.photoIntervalMin} min={15} max={180} step={5} suffix=" Min" onChange={(v) => s.set({ photoIntervalMin: v })} /></Row>}
+        <Toggle checked={s.surpriseMode} onChange={(v) => s.set({ surpriseMode: v })} label="Überraschungsmodus" hint="Spontane Mini-Spiele, Duelle, Blitz-Quiz, Gruppenaktionen – ohne Wiederholungen." />
+        {s.surpriseMode && <Row label="Höchstens alle"><Stepper value={s.surpriseIntervalMin} min={10} max={120} step={5} suffix=" Min" onChange={(v) => s.set({ surpriseIntervalMin: v })} /></Row>}
+      </Card>
+
       <SectionTitle>Eigene Kategorien, Fragen & Aufgaben</SectionTitle>
       <Card>
         <select value={key} onChange={(e) => setKey(e.target.value as CustomKey)} className="w-full h-12 rounded-2xl bg-surface-2 border border-line px-4 mb-3">
@@ -79,19 +87,22 @@ export default function Settings() {
         </div>
       </Card>
 
+      <GroupSettings />
+      <DataSettings />
+
       <SectionTitle>System</SectionTitle>
       <Card className="text-sm grid gap-2">
         <p>Speicherung: {storageIsPersistent ? <b className="text-emerald-300">dauerhaft auf diesem Gerät</b> : <b className="text-amber-200">nur bis zum Schließen (Speicher blockiert)</b>}</p>
         <p>Mehrgeräte-Modus: {onlineConfigured() ? <b className="text-emerald-300">Online (Supabase)</b> : <b className="text-amber-200">Demo – nur Tabs in diesem Browser</b>}</p>
         <div className="flex flex-wrap gap-2 mt-2">
           <Button variant="secondary" size="sm" onClick={() => setReset(true)}>Einstellungen zurücksetzen</Button>
-          <Button variant="danger" size="sm" onClick={() => setWipe(true)}>Alle Daten löschen</Button>
+
         </div>
         <p className="text-xs text-muted mt-2">PartyTime ist für Erwachsene. Bitte feiert verantwortungsvoll – niemand muss trinken, und jede Person kann jederzeit aussteigen.</p>
       </Card>
 
       <ConfirmDialog open={reset} onClose={() => setReset(false)} title="Einstellungen zurücksetzen?" onConfirm={() => { s.reset(); toast('Zurückgesetzt'); }} />
-      <ConfirmDialog open={wipe} onClose={() => setWipe(false)} title="Alle Daten löschen?" text="Laufende Runde, Musikwünsche, eigene Inhalte und Einstellungen werden von diesem Gerät gelöscht." danger confirmLabel="Alles löschen" onConfirm={() => { try { Object.keys(localStorage).filter((k) => k.startsWith('pz-')).forEach((k) => localStorage.removeItem(k)); } catch { /* */ } window.location.reload(); }} />
+
     </div>
   );
 }

@@ -21,6 +21,15 @@ import Settings from '@/pages/Settings';
 import Village from '@/pages/Village';
 import Join from '@/pages/Join';
 import Guest from '@/pages/Guest';
+import Memories from '@/pages/Memories';
+import Evenings from '@/pages/Evenings';
+import EveningDetail from '@/pages/EveningDetail';
+import Profiles from '@/pages/Profiles';
+import ProfileDetail from '@/pages/ProfileDetail';
+import Stats from '@/pages/Stats';
+import More from '@/pages/More';
+import { usePhotos } from '@/store/photos';
+import { requestPersistence } from '@/lib/photoDb';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 setGameNameResolver((id) => getGame(id)?.name ?? id);
@@ -34,6 +43,12 @@ function useAppEffects() {
     if (theme !== 'dark') el.classList.add('theme-' + theme);
     el.classList.toggle('no-anim', !animations);
   }, [theme, animations]);
+
+  // Fotos laden und den Browser um dauerhaften Speicher bitten
+  useEffect(() => {
+    void usePhotos.getState().load();
+    if (useSession.getState().session) void requestPersistence();
+  }, []);
 
   // Mehrgeräte-Raum nach Neuladen automatisch wieder öffnen
   useEffect(() => {
@@ -85,6 +100,13 @@ export default function App() {
             <Route path="einstellungen" element={<Settings />} />
             <Route path="doerfchen" element={<Village />} />
             <Route path="beitreten" element={<Join />} />
+            <Route path="erinnerungen" element={<Memories />} />
+            <Route path="abende" element={<Evenings />} />
+            <Route path="abende/:id" element={<EveningDetail />} />
+            <Route path="profile" element={<Profiles />} />
+            <Route path="profile/:id" element={<ProfileDetail />} />
+            <Route path="statistiken" element={<Stats />} />
+            <Route path="mehr" element={<More />} />
           </Route>
           <Route element={<GuestShell />}>
             <Route path="gast" element={<Guest />} />

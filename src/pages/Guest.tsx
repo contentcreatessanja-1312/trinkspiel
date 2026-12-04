@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, Gamepad2, Music, Smile, Lock, Loader2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogOut, Gamepad2, Music, Smile, Lock, Loader2, Camera, WifiOff, UserCheck } from 'lucide-react';
+import { GuestPhoto } from '@/components/memories/GuestPhoto';
 import { useRoom, leaveRoom, guestRespond, guestAddMusic, guestLikeMusic, guestSubmitMood, guestRememberSecret } from '@/realtime/room';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -14,13 +15,22 @@ import { toast } from '@/components/ui/Toast';
 import { playSound, vibrate } from '@/lib/sound';
 import { cn } from '@/lib/cn';
 
-type Tab = 'spiel' | 'musik' | 'stimmung';
+type Tab = 'spiel' | 'fotos' | 'musik' | 'stimmung';
 
 export default function Guest() {
   const nav = useNavigate();
   const room = useRoom();
   const [tab, setTab] = useState<Tab>('spiel');
   const [musicOpen, setMusicOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [online, setOnline] = useState(typeof navigator === 'undefined' || navigator.onLine !== false);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
   const [moodDone, setMoodDone] = useState<string | null>(() => sessionStorage.getItem('pz-mood-done'));
@@ -75,7 +85,34 @@ export default function Guest() {
         </div>
         <button className="h-10 px-3 rounded-xl bg-surface-2 border border-line text-sm flex items-center gap-1" onClick={() => { leaveRoom(); nav('/'); }}><LogOut size={16} /> Verlassen</button>
       </header>
-      {ps.ended && <Card className="mb-4 text-center">Die Runde wurde vom Gastgeber beendet. Danke fürs Mitspielen! 🎉</Card>}
+      {(!online || room.queued > 0) && (
+        <div className="mb-3 rounded-xl bg-amber-950/60 text-amber-100 text-sm px-3 py-2 flex items-center gap-2" role="status">
+          <WifiOff size={16} /> {!online ? 'Keine Verbindung – wir verbinden automatisch neu.' : `${room.queued} ${room.queued === 1 ? 'Nachricht wartet' : 'Nachrichten warten'} auf Verbindung.`}
+        </div>
+      )}
+      {room.profileLink === 'ok' && <p className="text-xs text-emerald-300 mb-3 flex items-center gap-1"><UserCheck size={14} /> Mit deinem Profil verbunden – Ergebnisse landen in deiner Chronik.</p>}
+      {ps.ended && (
+        <Card className="mb-4 text-center">
+          {ps.summary ? (
+            <>
+              <p>Die Runde wurde vom Gastgeber beendet. Danke fürs Mitspielen! 🎉</p>
+              <Link to={`/abende/${ps.summary.id}`} className="inline-block mt-2 text-[#c4b5fd] font-semibold">Ergebnisse in deiner Chronik ansehen</Link>
+            </>
+          ) : (
+            <p>Der Gastgeber hat den Abend unterbrochen. Sobald es weitergeht, kannst du mit demselben Code wieder beitreten. ⏸️</p>
+          )}
+        </Card>
+      )}
+      {ps.event && !ps.ended && (
+        <Card className="mb-4 border-neon-pink/60">
+          <div className="text-xs font-bold text-neon-pink mb-1">{ps.event.kind === 'foto' ? '📸 FOTO-CHALLENGE' : '✨ ÜBERRASCHUNG'}</div>
+          <div className="text-xl font-black">{ps.event.title}</div>
+          <p className="mt-1">{ps.event.text}</p>
+          {ps.event.names.length > 0 && <p className="text-sm text-muted mt-2">Mit dabei: {ps.event.names.join(', ')}{room.guestId && ps.event.playerIds.includes(room.guestId) ? ' – also auch du! 🙌' : ''}</p>}
+          {ps.event.kind === 'foto' && <Button className="mt-3" size="sm" variant="secondary" icon={<Camera size={16} />} onClick={() => { setTab('fotos'); setPhotoOpen(true); }}>Mit meinem Handy fotografieren</Button>}
+          <p className="text-xs text-muted mt-2">Freiwillig – du kannst jederzeit Nein sagen.</p>
+        </Card>
+      )}
 
       {prompt && reqId && (
         <Card className="mb-4 border-neon-cyan/60 glow-cyan">
@@ -122,6 +159,23 @@ export default function Guest() {
         </div>
       )}
 
+      {tab === 'fotos' && (
+        <div>
+          {photoOpen ? (
+            <Card>
+              <GuestPhoto challenge={ps.event?.kind === 'foto' ? { title: ps.event.title, text: ps.event.text } : null} onDone={() => setPhotoOpen(false)} />
+            </Card>
+          ) : (
+            <Card className="text-center py-8">
+              <div className="text-5xl mb-2">📸</div>
+              <p className="text-muted mb-4">Halte Momente des Abends fest. Fotos bleiben auf deinem Handy – teilen ist freiwillig.</p>
+              <Button size="lg" icon={<Camera size={20} />} onClick={() => setPhotoOpen(true)}>Foto aufnehmen</Button>
+              <div className="mt-4"><Link to="/erinnerungen" className="text-sm text-[#c4b5fd] font-semibold">Meine Erinnerungen ansehen</Link></div>
+            </Card>
+          )}
+        </div>
+      )}
+
       {tab === 'musik' && (
         <div>
           <Button size="lg" block icon={<Music size={20} />} onClick={() => setMusicOpen(true)}>Neuen Musikwunsch einreichen</Button>
@@ -165,8 +219,8 @@ export default function Guest() {
       )}
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-bg/90 backdrop-blur-xl border-t border-line safe-bottom">
-        <div className="grid grid-cols-3 max-w-lg mx-auto">
-          {([['spiel', 'Spiel', Gamepad2], ['musik', 'Musik', Music], ['stimmung', 'Stimmung', Smile]] as const).map(([id, label, Icon]) => (
+        <div className="grid grid-cols-4 max-w-lg mx-auto">
+          {([['spiel', 'Spiel', Gamepad2], ['fotos', 'Fotos', Camera], ['musik', 'Musik', Music], ['stimmung', 'Stimmung', Smile]] as const).map(([id, label, Icon]) => (
             <button key={id} onClick={() => setTab(id)} className={cn('flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] font-medium relative', tab === id ? 'text-white' : 'text-muted')}>
               <Icon size={22} className={tab === id ? 'text-[#a78bfa]' : ''} />{label}
               {id === 'stimmung' && moodPending && <span className="absolute top-1 right-1/3 w-2 h-2 rounded-full bg-neon-pink" />}
