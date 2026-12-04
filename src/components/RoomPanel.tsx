@@ -68,7 +68,7 @@ export function RoomPanel() {
             const online = isPeerOnline(p.id) && p.online !== false;
             return (
               <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
-                <Avatar name={p.name} color={p.color} size={30} />
+                <Avatar name={p.name} color={p.color} avatar={p.avatar} size={30} />
                 <span className="flex-1 font-semibold">{p.name}</span>
                 <span className={online ? 'text-emerald-300 text-xs' : 'text-muted text-xs'}>{online ? '📱 online' : 'offline'}</span>
                 <button className="p-2 text-muted hover:text-rose-300" onClick={() => setKick(p.id)} aria-label={`${p.name} entfernen`}><UserX size={18} /></button>

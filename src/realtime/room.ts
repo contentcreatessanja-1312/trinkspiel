@@ -2,11 +2,18 @@ import { create } from 'zustand';
 import { useSession, PLAYER_COLORS } from '@/store/session';
 import { useMusic } from '@/store/music';
 import { useMood } from '@/store/mood';
+import { useProfiles, type ProfileCard } from '@/store/profiles';
+import { usePhotos } from '@/store/photos';
+import { useEvenings } from '@/store/evenings';
+import { buildEvening } from '@/lib/evening';
+import { dataUrlToBlob } from '@/lib/image';
 import { uid } from '@/lib/id';
 import { cryptoAvailable, decryptJson, deriveSharedKey, encryptJson, generateKeyPair, type KeyPair } from './crypto';
 import { openTransport, transportKind, type Transport, type TransportKind } from './transport';
 import type {
+  GuestEnvelope,
   GuestPrivate,
+  PublicEvent,
   HostPrivate,
   PlayerPrompt,
   PromptResponse,
@@ -36,6 +43,8 @@ interface RoomState {
   // Gastgeber
   responses: Record<string, Record<string, PromptResponse>>;
   screen: PublicScreen | null;
+  /** Aktuelle Foto-Challenge/Überraschung für alle Geräte */
+  event: PublicEvent | null;
   // Gast
   guestId: string | null;
   guestName: string | null;
@@ -43,6 +52,10 @@ interface RoomState {
   secrets: GuestSecret[];
   requests: Record<string, PlayerPrompt>;
   notice: { text: string; tone: 'ok' | 'error'; at: number } | null;
+  /** Gast: Status der Profil-Verknüpfung */
+  profileLink: 'none' | 'pending' | 'ok' | 'failed';
+  /** Gast: Anzahl wartender Nachrichten (Verbindung unterbrochen) */
+  queued: number;
 }
 
 export const useRoom = create<RoomState>()(() => ({
@@ -53,12 +66,15 @@ export const useRoom = create<RoomState>()(() => ({
   kind: transportKind(),
   responses: {},
   screen: null,
+  event: null,
   guestId: null,
   guestName: null,
   publicState: null,
   secrets: [],
   requests: {},
   notice: null,
+  profileLink: 'none',
+  queued: 0,
 }));
 
 // ---------- interner Zustand (nicht reaktiv) ----------
@@ -69,6 +85,11 @@ const peerKeys = new Map<string, CryptoKey>();
 const activeRequests = new Map<string, PlayerPrompt>();
 const sentSecrets = new Map<string, HostPrivate[]>();
 const moodSubmitted = new Set<string>();
+const seenNonces = new Set<string>();
+let guestProfile: { card: ProfileCard; secret: string } | null = null;
+let pending: GuestPrivate[] = [];
+let savedSummaryFor = '';
+let lastProfileAt = 0;
 let hostKey: CryptoKey | null = null;
 let hostKeyFor = '';
 let hostKeyPromise: Promise<CryptoKey> | null = null;
@@ -103,11 +124,14 @@ function buildState(): PublicState | null {
   const openCheck = useMood.getState().checks.find((c) => !c.closed);
   return {
     hostPub: keyPair.publicJwk,
+    sessionId: s.id,
     groupName: s.groupName,
     players: s.players.map((p) => ({
       id: p.id,
       name: p.name,
       color: p.color,
+      avatar: p.avatar,
+      hasProfile: !!p.profileId,
       online: p.isHost ? true : p.remote ? peerKeys.has(p.id) && p.online !== false : true,
       isHost: p.isHost,
     })),
@@ -118,6 +142,7 @@ function buildState(): PublicState | null {
     music: useMusic.getState().bySession[s.id] ?? [],
     moodCheckId: openCheck ? openCheck.id : null,
     ended: !!s.ended,
+    event: useRoom.getState().event,
     rev: ++rev,
   };
 }
@@ -166,12 +191,14 @@ async function handleHostMessage(m: WireMsg) {
         return;
       }
       sessionApi.upsertPlayer({
+        ...(existing ?? {}),
         id: m.playerId,
         name: existing?.name ?? name,
         color: existing?.color ?? PLAYER_COLORS[session.players.length % PLAYER_COLORS.length],
         remote: true,
         online: true,
       });
+      if (!existing) sessionApi.addTimeline('join', `👋 ${name} ist beigetreten`);
       scheduleBroadcast();
       await resendTo(m.playerId);
       return;
@@ -186,17 +213,26 @@ async function handleHostMessage(m: WireMsg) {
     case 'gpriv': {
       const key = peerKeys.get(m.from);
       if (!key) return;
-      let msg: GuestPrivate;
+      let msg: GuestEnvelope;
       try {
-        msg = await decryptJson<GuestPrivate>(key, m.iv, m.data);
+        msg = await decryptJson<GuestEnvelope>(key, m.iv, m.data);
       } catch {
         return;
+      }
+      // Schutz vor doppelten Aktionen (Wiederholungen nach Verbindungsabbruch)
+      if (msg.nonce) {
+        const nk = m.from + ':' + msg.nonce;
+        if (seenNonces.has(nk)) return;
+        seenNonces.add(nk);
+        if (seenNonces.size > 2000) seenNonces.delete(seenNonces.values().next().value as string);
       }
       const player = session.players.find((p) => p.id === m.from);
       if (!player) return;
       if (msg.type === 'response') {
         const prompt = activeRequests.get(msg.requestId);
         if (!prompt || prompt.playerId !== m.from) return;
+        // Erste Antwort zählt – nichts wird überschrieben
+        if (useRoom.getState().responses[msg.requestId]?.[m.from]) return;
         useRoom.setState((st) => ({
           responses: { ...st.responses, [msg.requestId]: { ...(st.responses[msg.requestId] ?? {}), [m.from]: msg.response } },
         }));
@@ -213,6 +249,49 @@ async function handleHostMessage(m: WireMsg) {
         if (!open || moodSubmitted.has(k)) return;
         moodSubmitted.add(k);
         useMood.getState().submit(msg.checkId, sanitizeMood(msg.values));
+      } else if (msg.type === 'profile') {
+        const res = await useProfiles.getState().linkRemote(msg.card, msg.secret);
+        if (!res.ok) {
+          await hostSend(m.from, { type: 'profileLinked', ok: false, reason: res.reason });
+          return;
+        }
+        const cur = useSession.getState().session;
+        const clash = cur?.players.find((p) => p.id !== m.from && p.profileId === res.profile.id && (p.isHost || !p.remote || peerKeys.has(p.id)));
+        if (clash) {
+          await hostSend(m.from, { type: 'profileLinked', ok: false, reason: 'Dieses Profil spielt in der Runde bereits mit – du bist als Gast dabei.' });
+          return;
+        }
+        const me = cur?.players.find((p) => p.id === m.from);
+        if (me) useSession.getState().upsertPlayer({ ...me, profileId: res.profile.id, name: res.profile.name, avatar: res.profile.avatar, color: res.profile.color || me.color });
+        await hostSend(m.from, { type: 'profileLinked', ok: true });
+      } else if (msg.type === 'photo_share') {
+        if (typeof msg.image !== 'string' || msg.image.length > 450000 || !/^data:image\/(jpeg|webp|png);base64,/.test(msg.image)) {
+          await hostSend(m.from, { type: 'notice', text: 'Foto zu groß oder ungültig.', tone: 'error' });
+          return;
+        }
+        if (!msg.consent) {
+          await hostSend(m.from, { type: 'notice', text: 'Ohne Zustimmung aller Abgebildeten wird kein Foto geteilt.', tone: 'error' });
+          return;
+        }
+        try {
+          const cur = useSession.getState().session!;
+          const meta = await usePhotos.getState().add({
+            file: await dataUrlToBlob(msg.image),
+            eveningId: cur.id,
+            eveningName: cur.groupName,
+            groupId: cur.groupId,
+            challenge: msg.challenge ? { ...msg.challenge, kind: 'frei' } : undefined,
+            profileIds: player.profileId ? [player.profileId] : [],
+            names: [player.name],
+            by: player.name,
+            consent: true,
+            takenAt: Math.min(Date.now(), Number(msg.takenAt) || Date.now()),
+          });
+          useSession.getState().addTimeline('photo', `📸 ${player.name} hat ein Erinnerungsfoto geteilt${msg.challenge ? ` („${msg.challenge.title}“)` : ''}`, { photoId: meta.id });
+          await hostSend(m.from, { type: 'notice', text: 'Foto wurde ins gemeinsame Album übernommen. 📸', tone: 'ok' });
+        } catch {
+          await hostSend(m.from, { type: 'notice', text: 'Foto konnte beim Gastgeber nicht gespeichert werden.', tone: 'error' });
+        }
       }
       return;
     }
@@ -250,10 +329,18 @@ export async function startHosting(code: string): Promise<void> {
 export function stopHosting(): void {
   if (useRoom.getState().role === 'host' && transport) {
     const st = buildState();
-    if (st) transport.send({ t: 'state', state: { ...st, ended: true } });
+    const s = useSession.getState().session;
+    // Ergebnisse gehen am Ende an alle Gäste (nur Namen, Punkte, Spiele – keine Fotos)
+    if (st) transport.send({ t: 'state', state: { ...st, ended: true, event: null, music: [], summary: s ? { ...buildEvening(s), history: [] } : undefined } });
   }
   teardown();
-  useRoom.setState({ role: 'none', status: 'idle', code: null, responses: {}, screen: null });
+  useRoom.setState({ role: 'none', status: 'idle', code: null, responses: {}, screen: null, event: null });
+}
+
+/** Zeigt allen Geräten eine Foto-Challenge/Überraschung (oder blendet sie aus). */
+export function setRoomEvent(event: PublicEvent | null): void {
+  useRoom.setState({ event });
+  scheduleBroadcast();
 }
 
 export function setScreen(screen: PublicScreen | null): void {
@@ -350,6 +437,22 @@ function sendJoin() {
   transport.send({ t: 'join', playerId: st.guestId, name: st.guestName ?? 'Gast', pub: keyPair.publicJwk });
 }
 
+function sendProfile() {
+  if (!guestProfile) return;
+  lastProfileAt = Date.now();
+  useRoom.setState({ profileLink: 'pending' });
+  void guestSend({ type: 'profile', card: guestProfile.card, secret: guestProfile.secret });
+}
+
+/** Ergebnisse eines beendeten Abends in der eigenen Chronik speichern (einmalig). */
+function saveGuestSummary(summary: NonNullable<PublicState['summary']>) {
+  if (savedSummaryFor === summary.id) return;
+  savedSummaryFor = summary.id;
+  const myId = useRoom.getState().guestId ?? undefined;
+  const participants = summary.participants.map((p) => (p.playerId === myId && guestProfile ? { ...p, profileId: guestProfile.card.id } : p));
+  useEvenings.getState().save({ ...summary, participants, asGuest: true, myPlayerId: myId });
+}
+
 async function handleGuestMessage(m: WireMsg) {
   const st = useRoom.getState();
   switch (m.t) {
@@ -367,6 +470,11 @@ async function handleGuestMessage(m: WireMsg) {
         // Gastgeber neu gestartet → erneut anmelden, falls wir nicht in der Liste stehen
         if (!m.state.players.some((p) => p.id === st.guestId)) sendJoin();
       }
+      const meInState = m.state.players.find((p) => p.id === st.guestId);
+      const link = useRoom.getState().profileLink;
+      if (meInState && guestProfile && !meInState.hasProfile && link !== 'failed' && (link !== 'pending' || Date.now() - lastProfileAt > 4000)) sendProfile();
+      if (meInState) void flushPending();
+      if (m.state.ended && m.state.summary) saveGuestSummary(m.state.summary);
       return;
     }
     case 'kick':
@@ -403,6 +511,9 @@ async function handleGuestMessage(m: WireMsg) {
         });
       } else if (msg.type === 'notice') {
         useRoom.setState({ notice: { text: msg.text, tone: msg.tone, at: Date.now() } });
+      } else if (msg.type === 'profileLinked') {
+        useRoom.setState({ profileLink: msg.ok ? 'ok' : 'failed' });
+        if (!msg.ok && msg.reason) useRoom.setState({ notice: { text: msg.reason, tone: 'error', at: Date.now() } });
       }
       return;
     }
@@ -411,8 +522,11 @@ async function handleGuestMessage(m: WireMsg) {
   }
 }
 
-export async function joinRoom(code: string, name: string): Promise<void> {
+export async function joinRoom(code: string, name: string, profile?: { card: ProfileCard; secret: string } | null): Promise<void> {
   teardown();
+  guestProfile = profile ?? null;
+  pending = [];
+  lastProfileAt = 0;
   const clean = code.trim().toUpperCase();
   let secrets: GuestSecret[] = [];
   try {
@@ -431,6 +545,8 @@ export async function joinRoom(code: string, name: string): Promise<void> {
     secrets,
     requests: {},
     kind: transportKind(),
+    profileLink: 'none',
+    queued: 0,
   });
   try {
     if (!cryptoAvailable()) throw new Error('Verschlüsselung ist nur über HTTPS oder localhost verfügbar.');
@@ -451,14 +567,50 @@ export function leaveRoom(): void {
   useRoom.setState({ role: 'none', status: 'idle', code: null, publicState: null, secrets: [], requests: {} });
 }
 
-async function guestSend(payload: GuestPrivate): Promise<boolean> {
+async function guestSendNow(payload: GuestPrivate): Promise<boolean> {
   const st = useRoom.getState();
   if (!transport || !st.publicState || !st.guestId) return false;
   const key = await getHostKey(st.publicState.hostPub);
-  const enc = await encryptJson(key, payload);
+  const envelope: GuestEnvelope = { ...payload, nonce: uid('n_') };
+  const enc = await encryptJson(key, envelope);
   transport.send({ t: 'gpriv', from: st.guestId, ...enc });
   return true;
 }
+
+/** Sendet sofort – oder merkt sich die Nachricht, bis die Verbindung wieder steht. */
+async function guestSend(payload: GuestPrivate): Promise<boolean> {
+  const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+  if (online && (await guestSendNow(payload))) return true;
+  if (useRoom.getState().role !== 'guest') return false;
+  if (payload.type === 'response' || payload.type === 'profile') return false;
+  pending = [...pending, payload].slice(-20);
+  useRoom.setState({ queued: pending.length });
+  return true;
+}
+
+async function flushPending() {
+  if (!pending.length) return;
+  const list = pending;
+  pending = [];
+  useRoom.setState({ queued: 0 });
+  for (const p of list) if (!(await guestSendNow(p))) pending.push(p);
+  useRoom.setState({ queued: pending.length });
+}
+
+// Nach Verbindungsabbruch: neu anmelden bzw. Stand erneut senden
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    const st = useRoom.getState();
+    if (st.role === 'guest') sendJoin();
+    if (st.role === 'host') {
+      transport?.send({ t: 'hello' });
+      scheduleBroadcast();
+    }
+  });
+}
+
+export const guestSharePhoto = (image: string, challenge: { title: string; text: string } | undefined, consent: boolean, takenAt: number) =>
+  guestSendNow({ type: 'photo_share', image, challenge, consent, takenAt });
 
 export async function guestRespond(requestId: string, response: PromptResponse): Promise<boolean> {
   const ok = await guestSend({ type: 'response', requestId, response });

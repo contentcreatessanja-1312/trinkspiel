@@ -25,7 +25,7 @@ export function RevealAgain({ players, getSecret }: { players: Player[]; getSecr
           <div className="grid grid-cols-2 gap-2">
             {local.map((p) => (
               <button key={p.id} onClick={() => setWho(p)} className="flex items-center gap-2 min-h-12 px-3 rounded-2xl border border-line bg-surface-2 font-semibold">
-                <Avatar name={p.name} color={p.color} size={26} /> {p.name}
+                <Avatar name={p.name} color={p.color} avatar={p.avatar} size={26} /> {p.name}
               </button>
             ))}
           </div>

@@ -191,7 +191,7 @@ export function HiddenRole({ gameId, stateKey, players, config }: GameProps & { 
               return p ? (
                 <li key={id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
                   <span className="w-7 text-center font-black text-muted">{i + 1}</span>
-                  <Avatar name={p.name} color={p.color} size={30} />
+                  <Avatar name={p.name} color={p.color} avatar={p.avatar} size={30} />
                   <span className="font-semibold">{p.name}</span>
                 </li>
               ) : null;

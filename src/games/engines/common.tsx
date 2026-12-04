@@ -7,7 +7,7 @@ export function TurnBadge({ players, label = 'ist dran' }: { players: Player[]; 
   return (
     <div className="flex items-center justify-center gap-3 mb-4">
       <div className="flex -space-x-2">
-        {players.map((p) => <Avatar key={p.id} name={p.name} color={p.color} size={44} />)}
+        {players.map((p) => <Avatar key={p.id} name={p.name} color={p.color} avatar={p.avatar} size={44} />)}
       </div>
       <div className="text-lg font-bold">
         {players.map((p) => p.name).join(' & ')} <span className="text-muted font-medium">{label}</span>

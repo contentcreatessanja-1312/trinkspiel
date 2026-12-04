@@ -4,13 +4,13 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { safeStorage } from '@/lib/storage';
 import { uid } from '@/lib/id';
 import { shuffle } from '@/lib/random';
-import type { Difficulty, ID, Player, Session, SessionMode } from '@/types';
+import type { Difficulty, ID, Player, Session, SessionMode, TimelineEvent, TimelineType } from '@/types';
+import { useEvenings } from '@/store/evenings';
+import { buildEvening, gameWinners } from '@/lib/evening';
+import { getGame } from '@/games/lookup';
 
-export const PLAYER_COLORS = [
-  '#f472b6', '#a78bfa', '#60a5fa', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#c084fc',
-  '#4ade80', '#f97316', '#e879f9', '#38bdf8', '#facc15', '#2dd4bf', '#f87171', '#818cf8',
-  '#a3e635', '#fb923c', '#e2e8f0', '#d946ef',
-];
+import { PLAYER_COLORS } from '@/lib/colors';
+export { PLAYER_COLORS };
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 20;
@@ -28,6 +28,7 @@ export interface NewSessionInput {
   timeLimitMin: number;
   playlist: string[];
   roomCode?: string;
+  groupId?: ID;
 }
 
 interface SessionState {
@@ -55,6 +56,22 @@ interface SessionState {
   goToGame: (index: number) => void;
   addToPlaylist: (gameId: string) => number;
   setDrinkBlocked: (b: boolean) => void;
+  /** Markiert das gerade geöffnete Spiel (Punkte + Timeline). */
+  setActiveGame: (gameId: string) => void;
+  addTimeline: (type: TimelineType, text: string, extra?: Partial<TimelineEvent>) => void;
+  markUsed: (eventId: string) => void;
+  /** Abend unterbrechen – kann später unter „Spieleabende“ fortgesetzt werden. */
+  suspendSession: () => void;
+  resumeSession: (id: ID) => boolean;
+}
+
+function winnerLine(s: Session, gameId: string): TimelineEvent | null {
+  if (!s.scoringEnabled) return null;
+  const w = gameWinners(s.gameScores?.[gameId] ?? {});
+  if (!w.length) return null;
+  const names = s.players.filter((p) => w.includes(p.id)).map((p) => p.name);
+  if (!names.length) return null;
+  return { id: uid('t_'), at: Date.now(), type: 'win', gameId, text: `🏆 ${names.join(' & ')} ${names.length > 1 ? 'gewinnen' : 'gewinnt'} ${getGame(gameId)?.name ?? gameId}` };
 }
 
 export const useSession = create<SessionState>()(
@@ -80,6 +97,11 @@ export const useSession = create<SessionState>()(
           gameStates: {},
           paused: false,
           roomCode: input.roomCode,
+          groupId: input.groupId,
+          gameScores: {},
+          played: [],
+          usedEvents: [],
+          timeline: [{ id: uid('t_'), at: Date.now(), type: 'start', text: `🎉 Spieleabend „${input.groupName.trim() || 'Unsere Runde'}“ gestartet mit ${input.players.length} ${input.players.length === 1 ? 'Person' : 'Personen'}` }],
         };
         set({ session: s, drinkBlocked: false });
         return s;
@@ -95,6 +117,13 @@ export const useSession = create<SessionState>()(
             .map((p) => ({ name: p.name, score: s.scores[p.id] ?? 0 }))
             .sort((a, b) => b.score - a.score),
         };
+        // Dauerhaft als Spieleabend speichern (inkl. Gewinner des letzten Spiels)
+        const tl = [...(s.timeline ?? [])];
+        const lastWin = s.activeGameId ? winnerLine(s, s.activeGameId) : null;
+        if (lastWin && !tl.some((t) => t.type === 'win' && t.gameId === s.activeGameId && t.text === lastWin.text)) tl.push(lastWin);
+        const top = entry.scores[0];
+        tl.push({ id: uid('t_'), at: Date.now(), type: 'end', text: s.scoringEnabled && top && top.score > 0 ? `🏁 Abend beendet – ${top.name} holt den Tagessieg mit ${top.score} Punkten` : '🏁 Abend beendet' });
+        useEvenings.getState().save(buildEvening({ ...s, timeline: tl }));
         set({ session: null, archive: [entry, ...get().archive].slice(0, 20), drinkBlocked: false });
       },
       updateSession: (patch) => {
@@ -144,7 +173,9 @@ export const useSession = create<SessionState>()(
       addScore: (playerId, delta) => {
         const s = get().session;
         if (!s || !s.scoringEnabled) return;
-        set({ session: { ...s, scores: { ...s.scores, [playerId]: (s.scores[playerId] ?? 0) + delta } } });
+        const g = s.activeGameId;
+        const gameScores = g ? { ...(s.gameScores ?? {}), [g]: { ...(s.gameScores?.[g] ?? {}), [playerId]: (s.gameScores?.[g]?.[playerId] ?? 0) + delta } } : s.gameScores;
+        set({ session: { ...s, gameScores, scores: { ...s.scores, [playerId]: (s.scores[playerId] ?? 0) + delta } } });
       },
       resetScores: () => {
         const s = get().session;
@@ -180,6 +211,43 @@ export const useSession = create<SessionState>()(
         return playlist.length - 1;
       },
       setDrinkBlocked: (drinkBlocked) => set({ drinkBlocked }),
+      setActiveGame: (gameId) => {
+        const s = get().session;
+        if (!s || s.activeGameId === gameId) return;
+        const tl = [...(s.timeline ?? [])];
+        const prevWin = s.activeGameId ? winnerLine(s, s.activeGameId) : null;
+        if (prevWin) tl.push(prevWin);
+        const def = getGame(gameId);
+        tl.push({ id: uid('t_'), at: Date.now(), type: 'game', gameId, text: `${def?.emoji ?? '🎲'} ${def?.name ?? gameId} gestartet` });
+        const played = [...(s.played ?? [])];
+        if (!played.includes(gameId)) played.push(gameId);
+        set({ session: { ...s, activeGameId: gameId, played, timeline: tl.slice(-400) } });
+      },
+      addTimeline: (type, text, extra = {}) => {
+        const s = get().session;
+        if (!s) return;
+        set({ session: { ...s, timeline: [...(s.timeline ?? []), { id: uid('t_'), at: Date.now(), type, text, ...extra }].slice(-400) } });
+      },
+      markUsed: (eventId) => {
+        const s = get().session;
+        if (!s) return;
+        set({ session: { ...s, usedEvents: [...(s.usedEvents ?? []).filter((x) => x !== eventId), eventId].slice(-300) } });
+      },
+      suspendSession: () => {
+        const s = get().session;
+        if (!s) return;
+        const tl = [...(s.timeline ?? []), { id: uid('t_'), at: Date.now(), type: 'pause' as const, text: '⏸️ Abend unterbrochen' }];
+        useEvenings.getState().suspend({ ...s, timeline: tl });
+        set({ session: null, drinkBlocked: false });
+      },
+      resumeSession: (id) => {
+        if (get().session) return false;
+        const s = useEvenings.getState().takeSuspended(id);
+        if (!s) return false;
+        const tl = [...(s.timeline ?? []), { id: uid('t_'), at: Date.now(), type: 'pause' as const, text: '▶️ Abend fortgesetzt' }];
+        set({ session: { ...s, paused: false, timeline: tl } });
+        return true;
+      },
     }),
     { name: 'pz-session', storage: createJSONStorage(() => safeStorage), version: 1 },
   ),

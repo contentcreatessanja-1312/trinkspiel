@@ -183,7 +183,7 @@ export function Werewolf({ gameId, stateKey, players, theme }: GameProps & { the
         <div className="flex flex-wrap justify-center gap-1.5">
           {players.map((p) => (
             <span key={p.id} className={cn('inline-flex items-center gap-1 rounded-full pl-1 pr-2.5 py-0.5 text-xs border', s.alive.includes(p.id) ? 'border-line bg-surface-2' : 'border-transparent opacity-40 line-through')}>
-              <Avatar name={p.name} color={p.color} size={18} /> {p.name}
+              <Avatar name={p.name} color={p.color} avatar={p.avatar} size={18} /> {p.name}
               {!s.alive.includes(p.id) && s.revealOnDeath && <span className="no-underline">· {roleName[s.roles[p.id]]}</span>}
             </span>
           ))}

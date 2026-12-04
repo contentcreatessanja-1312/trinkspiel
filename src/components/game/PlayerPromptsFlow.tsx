@@ -85,7 +85,7 @@ export function PlayerPromptsFlow({
         <Card className="text-center py-10 anim-pop">
           {heading && <div className="text-sm text-muted mb-4">{heading}</div>}
           <div className="text-xs uppercase tracking-widest text-muted mb-1">Geheim · {st.idx + 1} von {local.length}</div>
-          <div className="flex justify-center my-4">{pl && <Avatar name={pl.name} color={pl.color} size={84} className="anim-pulse" />}</div>
+          <div className="flex justify-center my-4">{pl && <Avatar name={pl.name} color={pl.color} avatar={pl.avatar} size={84} className="anim-pulse" />}</div>
           <h2 className="text-2xl font-black mb-2">Gib das Gerät an {pl?.name ?? 'den nächsten Spieler'}</h2>
           <p className="text-muted mb-8">Alle anderen schauen bitte weg. 🙈</p>
           <Button size="xl" block onClick={() => setSt({ ...st, stage: 'show' })}>
@@ -123,7 +123,7 @@ export function PlayerPromptsFlow({
           const ok = !!remoteGot[p.playerId];
           return (
             <div key={p.playerId} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
-              {pl && <Avatar name={pl.name} color={pl.color} size={32} />}
+              {pl && <Avatar name={pl.name} color={pl.color} avatar={pl.avatar} size={32} />}
               <span className="flex-1 font-semibold">{pl?.name ?? 'Unbekannt'}</span>
               {ok ? <Check className="text-emerald-400" /> : <Loader2 className="animate-spin text-muted" size={18} />}
             </div>

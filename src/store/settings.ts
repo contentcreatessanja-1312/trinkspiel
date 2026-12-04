@@ -20,6 +20,12 @@ export interface SettingsState {
   musicNotifications: boolean;
   drinkMode: DrinkMode;
   hideSensitive: boolean;
+  /** Zufällige Foto-Challenges während eines Abends */
+  photoChallenges: boolean;
+  photoIntervalMin: number;
+  /** Überraschungsmodus (optional) */
+  surpriseMode: boolean;
+  surpriseIntervalMin: number;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -39,6 +45,10 @@ const defaults = {
   musicNotifications: true,
   drinkMode: 'aus' as DrinkMode,
   hideSensitive: false,
+  photoChallenges: true,
+  photoIntervalMin: 40,
+  surpriseMode: false,
+  surpriseIntervalMin: 25,
 };
 
 export const useSettings = create<SettingsState>()(

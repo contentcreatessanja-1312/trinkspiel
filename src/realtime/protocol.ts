@@ -1,4 +1,5 @@
-import type { MoodValues, MusicStatus, MusicWish } from '@/types';
+import type { Evening, MoodValues, MusicStatus, MusicWish } from '@/types';
+import type { ProfileCard } from '@/store/profiles';
 import type { NewWish } from '@/store/music';
 
 export interface PublicPlayer {
@@ -7,6 +8,19 @@ export interface PublicPlayer {
   color: string;
   online: boolean;
   isHost?: boolean;
+  avatar?: string;
+  /** Mit dauerhaftem Profil verknüpft */
+  hasProfile?: boolean;
+}
+
+/** Aktuelles Gruppenereignis (Foto-Challenge oder Überraschung) – für alle sichtbar. */
+export interface PublicEvent {
+  id: string;
+  kind: 'foto' | 'surprise';
+  title: string;
+  text: string;
+  names: string[];
+  playerIds: string[];
 }
 
 export interface PublicScreen {
@@ -17,6 +31,7 @@ export interface PublicScreen {
 
 export interface PublicState {
   hostPub: JsonWebKey;
+  sessionId: string;
   groupName: string;
   players: PublicPlayer[];
   scores: Record<string, number> | null;
@@ -26,6 +41,9 @@ export interface PublicState {
   music: MusicWish[];
   moodCheckId: string | null;
   ended: boolean;
+  event: PublicEvent | null;
+  /** Nur am Ende: Ergebnisse für die Abend-Chronik der Gäste */
+  summary?: Evening;
   rev: number;
 }
 
@@ -59,13 +77,21 @@ export type HostPrivate =
   | { type: 'request'; requestId: string; prompt: PlayerPrompt }
   | { type: 'cancel'; requestId: string }
   | { type: 'notice'; text: string; tone: 'ok' | 'error' }
-  | { type: 'clearSecrets' };
+  | { type: 'clearSecrets' }
+  | { type: 'profileLinked'; ok: boolean; reason?: string };
 
 export type GuestPrivate =
   | { type: 'response'; requestId: string; response: PromptResponse }
   | { type: 'music_add'; wish: NewWish }
   | { type: 'music_like'; wishId: string }
-  | { type: 'mood'; checkId: string; values: MoodValues };
+  | { type: 'mood'; checkId: string; values: MoodValues }
+  /** Profil verknüpfen – der Schlüssel beweist die Identität und reist nur verschlüsselt. */
+  | { type: 'profile'; card: ProfileCard; secret: string }
+  /** Freiwillig geteiltes Erinnerungsfoto (verkleinert, data-URL) */
+  | { type: 'photo_share'; image: string; challenge?: { title: string; text: string }; consent: boolean; takenAt: number };
+
+/** Jede Gast-Nachricht trägt eine Einmal-ID – doppelte Zustellungen werden ignoriert. */
+export type GuestEnvelope = GuestPrivate & { nonce: string };
 
 export type WireMsg =
   | { t: 'join'; playerId: string; name: string; pub: JsonWebKey }

@@ -1,21 +1,26 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Gamepad2, Music, Smile, Settings, Music2 } from 'lucide-react';
+import { Home, Gamepad2, Music2, CalendarDays, Camera, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useSession } from '@/store/session';
 import { MoodPrompter } from './MoodPrompter';
 import { RoomBanner } from './RoomBanner';
+import { EventModal, EventPrompter } from './events/EventCenter';
+import { AREAS } from './navAreas';
 
-const tabs = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/spiele', label: 'Spiele', icon: Gamepad2 },
-  { to: '/musik', label: 'Musik', icon: Music },
-  { to: '/stimmung', label: 'Stimmung', icon: Smile },
-  { to: '/einstellungen', label: 'Einstellungen', icon: Settings },
-];
+const MORE_PATHS = ['/mehr', '/musik', '/stimmung', '/profile', '/statistiken', '/einstellungen', '/beitreten', '/doerfchen'];
 
 export function Layout() {
   const loc = useLocation();
   const nav = useNavigate();
   const showFab = !loc.pathname.startsWith('/musik');
+  const hasSession = useSession((s) => !!s.session);
+  const tabs = [
+    { to: '/', label: 'Start', icon: Home, active: loc.pathname === '/' },
+    { to: '/spiele', label: 'Spiele', icon: Gamepad2, active: loc.pathname.startsWith('/spiele') },
+    { to: hasSession ? '/runde' : '/abende', label: 'Abend', icon: CalendarDays, active: /^\/(runde|abende|neu|ende)/.test(loc.pathname) },
+    { to: '/erinnerungen', label: 'Erinnerungen', icon: Camera, active: loc.pathname.startsWith('/erinnerungen') },
+    { to: '/mehr', label: 'Mehr', icon: LayoutGrid, active: MORE_PATHS.some((p) => loc.pathname.startsWith(p)) },
+  ];
   return (
     <div className="relative z-10 min-h-dvh flex">
       {/* Desktop-Seitenleiste */}
@@ -25,16 +30,16 @@ export function Layout() {
           <div className="text-xs text-muted">Spielen. Lachen. Feiern.</div>
         </button>
         <nav className="flex flex-col gap-1">
-          {tabs.map((t) => (
+          {AREAS.filter((a) => a.to !== '/beitreten').map((t) => (
             <NavLink
               key={t.to}
               to={t.to}
-              end={t.end}
+              end={t.to === '/'}
               className={({ isActive }) =>
-                cn('flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold transition', isActive ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white' : 'text-muted hover:text-ink hover:bg-surface-2')
+                cn('flex items-center gap-3 h-11 px-4 rounded-2xl font-semibold transition', isActive ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white' : 'text-muted hover:text-ink hover:bg-surface-2')
               }
             >
-              <t.icon size={20} /> {t.label}
+              <t.icon size={19} /> {t.label}
             </NavLink>
           ))}
         </nav>
@@ -68,22 +73,20 @@ export function Layout() {
         <div className="grid grid-cols-5 max-w-lg mx-auto">
           {tabs.map((t) => (
             <NavLink
-              key={t.to}
+              key={t.label}
               to={t.to}
-              end={t.end}
-              className={({ isActive }) => cn('flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] font-medium', isActive ? 'text-white' : 'text-muted')}
+              className={cn('flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] font-medium', t.active ? 'text-white' : 'text-muted')}
+              aria-current={t.active ? 'page' : undefined}
             >
-              {({ isActive }) => (
-                <>
-                  <t.icon size={22} className={isActive ? 'text-[#a78bfa]' : ''} />
-                  {t.label}
-                </>
-              )}
+              <t.icon size={22} className={t.active ? 'text-[#a78bfa]' : ''} />
+              {t.label}
             </NavLink>
           ))}
         </div>
       </nav>
       <MoodPrompter />
+      <EventPrompter />
+      <EventModal />
     </div>
   );
 }

@@ -210,7 +210,7 @@ export function Vote({ gameId, stateKey, players, config }: GameProps & { config
                   const pl = players.find((p) => p.id === id);
                   return (
                     <div key={id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
-                      {pl && <Avatar name={pl.name} color={pl.color} size={30} />}
+                      {pl && <Avatar name={pl.name} color={pl.color} avatar={pl.avatar} size={30} />}
                       <span className="flex-1 font-semibold">{optionsOf(q)[i]}</span>
                       <Stepper value={openCounts[id] ?? 0} min={0} max={players.length} onChange={(v) => setOpenCounts({ ...openCounts, [id]: v })} />
                     </div>
@@ -247,7 +247,7 @@ function Results({ q, labels, ids, counts, players, majority, winnerText, onNext
             <div key={r.id} className="relative overflow-hidden rounded-2xl bg-surface-2 border border-line">
               <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#6d28d9] to-[#c026d3] opacity-60 transition-all" style={{ width: total ? `${(r.n / total) * 100}%` : 0 }} />
               <div className="relative flex items-center gap-3 px-3 py-2.5">
-                {pl && <Avatar name={pl.name} color={pl.color} size={26} />}
+                {pl && <Avatar name={pl.name} color={pl.color} avatar={pl.avatar} size={26} />}
                 <span className="flex-1 font-semibold">{r.label}</span>
                 <b className="tabular-nums">{r.n}</b>
               </div>

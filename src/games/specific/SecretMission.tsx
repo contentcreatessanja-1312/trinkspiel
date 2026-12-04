@@ -62,7 +62,7 @@ export function SecretMission({ gameId, stateKey, players }: GameProps) {
             <div className="grid gap-2">
               {players.map((p) => (
                 <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
-                  <Avatar name={p.name} color={p.color} size={32} />
+                  <Avatar name={p.name} color={p.color} avatar={p.avatar} size={32} />
                   <span className="flex-1 font-semibold">{p.name} <span className="text-muted text-sm">· {s.done[p.id] ?? 0} erfüllt</span></span>
                   {s.missions[p.id] ? <Button size="sm" variant="secondary" onClick={() => set({ ...s, claim: p.id })}>Erfüllt!</Button> : <Button size="sm" onClick={() => newMission(p.id)}>Mission holen</Button>}
                 </div>

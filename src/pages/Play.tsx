@@ -13,6 +13,7 @@ export default function Play() {
   const session = useSession((s) => s.session);
   const goToGame = useSession((s) => s.goToGame);
   const addToPlaylist = useSession((s) => s.addToPlaylist);
+  const setActiveGame = useSession((s) => s.setActiveGame);
   const def = getGame(id);
 
   useEffect(() => {
@@ -20,6 +21,7 @@ export default function Play() {
     const i = session.playlist.indexOf(id);
     if (i < 0) goToGame(addToPlaylist(id));
     else if (i !== session.currentIndex) goToGame(i);
+    setActiveGame(id);
   }, [id]); // eslint-disable-line
 
   if (!session) {

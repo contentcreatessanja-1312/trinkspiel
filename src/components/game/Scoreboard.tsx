@@ -14,7 +14,7 @@ export function Scoreboard({ editable, compact }: { editable?: boolean; compact?
       {ranked.map((p, i) => (
         <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 border border-line px-3 py-2">
           <span className={cn('w-7 h-7 rounded-full flex items-center justify-center text-sm font-black', i === 0 ? 'bg-amber-400 text-black' : i === 1 ? 'bg-slate-300 text-black' : i === 2 ? 'bg-orange-400 text-black' : 'bg-line')}>{i + 1}</span>
-          <Avatar name={p.name} color={p.color} size={30} />
+          <Avatar name={p.name} color={p.color} avatar={p.avatar} size={30} />
           <span className="flex-1 font-semibold truncate">{p.name}</span>
           {editable && (
             <button className="w-8 h-8 rounded-lg bg-line flex items-center justify-center" onClick={() => addScore(p.id, -1)} aria-label={`${p.name} einen Punkt abziehen`}>
@@ -42,7 +42,7 @@ export function PlayerPicker({
   onChange,
   multi = true,
 }: {
-  players: Array<{ id: string; name: string; color: string }>;
+  players: Array<{ id: string; name: string; color: string; avatar?: string }>;
   selected: string[];
   onChange: (ids: string[]) => void;
   multi?: boolean;
@@ -57,7 +57,7 @@ export function PlayerPicker({
             onClick={() => onChange(multi ? (on ? selected.filter((x) => x !== p.id) : [...selected, p.id]) : on ? [] : [p.id])}
             className={cn('flex items-center gap-2 min-h-12 px-3 rounded-2xl border font-semibold text-left transition', on ? 'border-neon-cyan bg-neon-cyan/15' : 'border-line bg-surface-2')}
           >
-            <Avatar name={p.name} color={p.color} size={26} />
+            <Avatar name={p.name} color={p.color} avatar={p.avatar} size={26} />
             <span className="truncate">{p.name}</span>
           </button>
         );

@@ -68,7 +68,7 @@ export default function Guest() {
   return (
     <div className="pb-24">
       <header className="flex items-center gap-3 mb-4">
-        {me && <Avatar name={me.name} color={me.color} size={40} />}
+        {me && <Avatar name={me.name} color={me.color} avatar={me.avatar} size={40} />}
         <div className="flex-1 min-w-0">
           <div className="text-xs text-muted">Raum {room.code} · {room.kind === 'local' ? 'Demo' : 'Online'}</div>
           <div className="font-black truncate">{ps.groupName}</div>
@@ -112,7 +112,7 @@ export default function Guest() {
             <div className="grid gap-1.5">
               {[...ps.players].sort((a, b) => (ps.scores?.[b.id] ?? 0) - (ps.scores?.[a.id] ?? 0)).map((p) => (
                 <div key={p.id} className="flex items-center gap-2">
-                  <Avatar name={p.name} color={p.color} size={28} />
+                  <Avatar name={p.name} color={p.color} avatar={p.avatar} size={28} />
                   <span className={cn('flex-1', p.id === room.guestId && 'font-bold')}>{p.name}{p.isHost && ' 👑'}{!p.online && <span className="text-xs text-muted"> · offline</span>}</span>
                   {ps.scores && <b className="tabular-nums">{ps.scores[p.id] ?? 0} ⭐</b>}
                 </div>

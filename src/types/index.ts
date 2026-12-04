@@ -50,6 +50,12 @@ export interface Session {
   gameScores?: Record<string, Record<ID, number>>;
   /** Tatsächlich gespielte Spiele in Reihenfolge */
   played?: string[];
+  /** Gruppe (für Erinnerungen und Rückblicke) */
+  groupId?: ID;
+  /** Chronik des Abends */
+  timeline?: TimelineEvent[];
+  /** Bereits genutzte Überraschungen/Foto-Challenges (keine Wiederholung) */
+  usedEvents?: string[];
 }
 
 // ---------- Profile, Spieleabende, Erinnerungen ----------
@@ -75,8 +81,34 @@ export interface Profile {
   settings: ProfileSettings;
   /** Profil gehört zur Person, die dieses Gerät benutzt */
   isMe?: boolean;
+  /**
+   * Geheimer Identitätsschlüssel – nur auf dem Gerät der Person selbst.
+   * Wird für Mehrgeräte-Anmeldung und Wiederherstellung genutzt.
+   */
+  secret?: string;
+  /** Bei fremden Profilen: SHA-256-Hash des Schlüssels (Profil kann nicht per Name übernommen werden) */
+  secretHash?: string;
   /** Profil wurde von einem anderen Gerät übernommen (Mehrgeräte-Modus) */
   fromRemote?: boolean;
+}
+
+export interface Group {
+  id: ID;
+  name: string;
+  createdAt: number;
+  /** Optionale PIN (SHA-256) – schützt Erinnerungen dieser Gruppe auf geteilten Geräten */
+  pinHash?: string;
+}
+
+export type TimelineType = 'start' | 'game' | 'win' | 'photo' | 'challenge' | 'surprise' | 'mood' | 'music' | 'pause' | 'join' | 'end' | 'note';
+
+export interface TimelineEvent {
+  id: ID;
+  at: number;
+  type: TimelineType;
+  text: string;
+  gameId?: string;
+  photoId?: ID;
 }
 
 export interface EveningParticipant {
@@ -99,6 +131,7 @@ export interface EveningGame {
 
 export interface Evening {
   id: ID;
+  groupId?: ID;
   groupName: string;
   mode: SessionMode;
   startedAt: number;
@@ -107,6 +140,7 @@ export interface Evening {
   participants: EveningParticipant[];
   games: EveningGame[];
   history: HistoryEntry[];
+  timeline: TimelineEvent[];
   /** Auf diesem Gerät als Gast mitgespielt (Daten vom Gastgeber) */
   asGuest?: boolean;
   /** Mein Spieler-ID an diesem Abend (für Gast-Ansicht) */
@@ -131,11 +165,14 @@ export interface PhotoMeta {
   /** Spieleabend (Session-ID) – leer = ohne Abend */
   eveningId?: ID;
   eveningName?: string;
+  groupId?: ID;
   challenge?: { title: string; text: string; kind: PhotoChallengeKind };
   profileIds: ID[];
   names: string[];
   /** Wer hat das Foto aufgenommen/geteilt */
   by?: string;
+  /** Alle abgebildeten Personen haben zugestimmt */
+  consent: boolean;
   width: number;
   height: number;
   bytes: number;

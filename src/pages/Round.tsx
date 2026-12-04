@@ -99,7 +99,7 @@ export default function Round() {
         {session.players.map((p, i) => (
           <div key={p.id} className="flex items-center gap-2">
             <span className="w-5 text-center text-muted text-sm">{i + 1}</span>
-            <Avatar name={p.name} color={p.color} size={34} />
+            <Avatar name={p.name} color={p.color} avatar={p.avatar} size={34} />
             {editing === p.id ? (
               <>
                 <Input value={editName} autoFocus maxLength={24} onChange={(e) => setEditName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (st.renamePlayer(p.id, editName), setEditing(null))} className="h-10" />
