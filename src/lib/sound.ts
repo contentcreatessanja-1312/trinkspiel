@@ -1,4 +1,5 @@
 import { useSettings } from '@/store/settings';
+import { haptic } from '@/lib/haptics';
 
 let ctx: AudioContext | null = null;
 
@@ -22,6 +23,9 @@ const TONES: Record<Tone, Array<[number, number]>> = {
 };
 
 export function playSound(tone: Tone): void {
+  if (tone === 'success') haptic('success');
+  else if (tone === 'fail') haptic('warn');
+  else if (tone === 'alarm') haptic('alarm');
   const s = useSettings.getState();
   if (!s.sound || !s.gameSounds) return;
   const a = audio();
@@ -43,9 +47,5 @@ export function playSound(tone: Tone): void {
 }
 
 export function vibrate(ms = 40): void {
-  try {
-    navigator.vibrate?.(ms);
-  } catch {
-    /* nicht unterstützt */
-  }
+  haptic(ms >= 100 ? 'alarm' : 'tap');
 }

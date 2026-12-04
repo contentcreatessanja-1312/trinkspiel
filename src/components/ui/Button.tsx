@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { haptic } from '@/lib/haptics';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'cyan';
 type Size = 'sm' | 'md' | 'lg' | 'xl';
@@ -26,7 +27,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   block?: boolean;
 }
 
-export function Button({ variant = 'primary', size = 'md', icon, block, className, children, type = 'button', ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', size = 'md', icon, block, className, children, type = 'button', onClick, ...rest }: ButtonProps) {
   return (
     <button
       type={type}
@@ -37,6 +38,7 @@ export function Button({ variant = 'primary', size = 'md', icon, block, classNam
         block && 'w-full',
         className,
       )}
+      onClick={(e) => { haptic('tap'); onClick?.(e); }}
       {...rest}
     >
       {icon}

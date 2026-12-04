@@ -12,6 +12,7 @@ export interface SettingsState {
   language: 'de';
   sound: boolean;
   gameSounds: boolean;
+  haptics: boolean;
   animations: boolean;
   countdownSec: number;
   defaultTurnSec: number;
@@ -38,6 +39,7 @@ const defaults = {
   language: 'de' as const,
   sound: true,
   gameSounds: true,
+  haptics: true,
   animations: true,
   countdownSec: 3,
   defaultTurnSec: 60,

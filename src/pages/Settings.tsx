@@ -10,6 +10,7 @@ import { useCustom, CUSTOM_KEYS, type CustomKey } from '@/store/custom';
 import { storageIsPersistent } from '@/lib/storage';
 import { onlineConfigured } from '@/realtime/transport';
 import { toast } from '@/components/ui/Toast';
+import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sound';
 import { DataSettings, GroupSettings } from '@/components/settings/DataSettings';
 
@@ -35,6 +36,7 @@ export default function Settings() {
         </div>
         <Toggle checked={s.sound} onChange={(v) => s.set({ sound: v })} label="Ton aktivieren" />
         <Toggle checked={s.gameSounds} onChange={(v) => { s.set({ gameSounds: v }); if (v) setTimeout(() => playSound('success'), 50); }} label="Spieltöne" hint="Ticken beim Herunterzählen, Erfolgs- und Alarmtöne" />
+        <Toggle checked={s.haptics} onChange={(v) => { s.set({ haptics: v }); if (v) haptic('success'); }} label="Vibration" hint="Kurzes Rütteln bei Tipps, Erfolg und Alarm" />
         <Toggle checked={s.animations} onChange={(v) => s.set({ animations: v })} label="Animationen" />
       </Card>
 
