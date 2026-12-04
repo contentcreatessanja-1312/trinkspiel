@@ -1,0 +1,23 @@
+// Seltene, echte deutsche Wörter mit ihrer tatsächlichen Bedeutung.
+export const BLUFF_WORDS: Array<{ word: string; meaning: string }> = [
+  { word: 'Hagestolz', meaning: 'Ein älterer, eingefleischter Junggeselle.' },
+  { word: 'Blümerant', meaning: 'Flau, unwohl, schwindelig.' },
+  { word: 'Petschaft', meaning: 'Ein Stempel zum Siegeln (z. B. mit Siegellack).' },
+  { word: 'Pomadig', meaning: 'Träge, gemächlich, langsam.' },
+  { word: 'Kokolores', meaning: 'Unsinn, Quatsch, Getue.' },
+  { word: 'Zwiebelfisch', meaning: 'Ein einzelner Buchstabe in einer falschen Schriftart im Text.' },
+  { word: 'Glabella', meaning: 'Die glatte Stelle zwischen den Augenbrauen.' },
+  { word: 'Philtrum', meaning: 'Die Rinne zwischen Nase und Oberlippe.' },
+  { word: 'Agraffe', meaning: 'Der Drahtbügel, der den Sektkorken auf der Flasche hält.' },
+  { word: 'Lunula', meaning: 'Der weiße Halbmond am unteren Ende des Fingernagels.' },
+  { word: 'Petrichor', meaning: 'Der Geruch von Regen auf trockener Erde.' },
+  { word: 'Defenestration', meaning: 'Ein Fenstersturz – jemanden aus dem Fenster werfen.' },
+  { word: 'Vatermörder', meaning: 'Ein hoher, steifer Hemdkragen mit Spitzen (19. Jahrhundert).' },
+  { word: 'Wolpertinger', meaning: 'Ein bayerisches Fabelwesen aus verschiedenen Tierteilen.' },
+  { word: 'Fisimatenten', meaning: 'Ausflüchte, unnötige Umstände oder Schwierigkeiten.' },
+  { word: 'Schlafittchen', meaning: 'Der Kragen bzw. Rockzipfel – „jemanden am Schlafittchen packen“.' },
+  { word: 'Kalmäuser', meaning: 'Ein Stubenhocker; ein engstirniger, kleinlicher Mensch.' },
+  { word: 'Tüttelchen', meaning: 'Norddeutsch für Anführungszeichen bzw. ein kleines Pünktchen.' },
+  { word: 'Mumpitz', meaning: 'Unsinn, dummes Zeug.' },
+  { word: 'Hutschnur', meaning: 'Eine Schnur am Hut – „Das geht über die Hutschnur“.' },
+];
