@@ -40,3 +40,7 @@ App vollständig; der Mehrgeräte-Modus arbeitet dann als klar markierte **Demo*
   das ist in dieser Version **nicht** umgesetzt.
 - Der Spielstand lebt beim Host (localStorage). Schließt der Host den Tab,
   verbinden sich Gäste automatisch neu, sobald er die Runde wieder öffnet.
+
+## Vorbereitet: Cloud-Synchronisierung (nicht aktiv)
+
+`schema-cloud-sync.sql` enthält Tabellen für Gruppen, Mitglieder, Profile, Abende und Fotos mit Row-Level-Security: Lesen nur für Mitglieder der jeweiligen Gruppe, Profile nur für ihre Besitzer, Fotos nur mit Zustimmung und in einem **privaten** Storage-Bucket. Die App verwendet diese Tabellen noch nicht. Dafür fehlen: Supabase Auth (Anmeldung), ein privater Bucket `fotos` und die Synchronisierungs-Logik in der App. Der service_role-Schlüssel gehört niemals ins Frontend.
