@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Pause, Play, RotateCcw, Trophy, ListOrdered, X } from 'lucide-react';
+import { BookOpen, Music2, Pause, Play, RotateCcw, Trophy, ListOrdered, X } from 'lucide-react';
 import { useSession } from '@/store/session';
 import { setScreen } from '@/realtime/room';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
@@ -41,7 +41,7 @@ export function GameShell({
   const idx = session.playlist.indexOf(def.id);
   return (
     <div>
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-1.5 mb-4">
         <button onClick={() => nav('/runde')} className="w-10 h-10 -ml-2 rounded-xl flex items-center justify-center text-muted hover:text-ink hover:bg-surface-2" aria-label="Zur Rundenübersicht">
           <X size={22} />
         </button>
@@ -54,6 +54,7 @@ export function GameShell({
             {def.emoji} {def.name}
           </h1>
         </div>
+        <span className="lg:hidden"><IconBtn label="Musikwunsch" onClick={() => nav('/musik?neu=1')}><Music2 size={20} /></IconBtn></span>
         <IconBtn label="Anleitung" onClick={() => setRules(true)}><BookOpen size={20} /></IconBtn>
         {session.scoringEnabled && <IconBtn label="Punkte" onClick={() => setScores(true)}><Trophy size={20} /></IconBtn>}
         <IconBtn label={session.paused ? 'Fortsetzen' : 'Pause'} onClick={() => setPaused(!session.paused)}>

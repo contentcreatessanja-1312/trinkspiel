@@ -121,7 +121,7 @@ export default function Guest() {
             setBusy(true);
             const ok = await guestRespond(reqId, r);
             setBusy(false);
-            if (!ok) return toast('Senden fehlgeschlagen – bitte erneut versuchen.', 'error');
+            if (!ok) { toast('Senden fehlgeschlagen – bitte erneut versuchen.', 'error'); return false; }
             if (prompt.kind === 'info' && (prompt.secret || prompt.text)) guestRememberSecret(prompt.title, [prompt.secret, prompt.text].filter(Boolean).join('\n'));
           }} />
         </Card>

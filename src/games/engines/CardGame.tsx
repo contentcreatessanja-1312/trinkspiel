@@ -15,6 +15,11 @@ import { Countdown, StartCountdown } from '@/components/game/Countdown';
 import { idleTimer, startTimer, type TimerState } from '@/components/game/timer';
 import { PlayerPicker } from '@/components/game/Scoreboard';
 import { DrinkHint } from '@/components/game/DrinkHint';
+import { PlayerPromptsFlow } from '@/components/game/PlayerPromptsFlow';
+import { AnswerModePicker, defaultAnswerMode } from '@/components/game/AnswerMode';
+import type { PromptResponse } from '@/realtime/protocol';
+import type { AnswerMode } from '@/store/settings';
+import { normalizeAnswer } from '../specific/StadtLandFluss';
 import { getGame } from '../lookup';
 import type { GameProps } from '../types';
 import type { Difficulty, Player } from '@/types';
@@ -63,6 +68,13 @@ export interface CardGameConfig {
   /** Startinfo, die einmal pro Spiel gezogen wird (z. B. Thema oder Startsatz) */
   intro?: { label: string; options: string[] };
   cardTag?: string;
+  /**
+   * Optionaler Handy-Modus statt Zeigen/Rufen:
+   * either = jeder wählt geheim eine von zwei Optionen („A oder B?“), danach Auflösung
+   * word = die beiden Aktiven tippen geheim ein Wort, die App vergleicht
+   * confess = jeder tippt anonym „Ich schon“ / „Ich noch nie“, gezeigt wird nur die Anzahl
+   */
+  phone?: 'either' | 'word' | 'confess';
 }
 
 interface S {
@@ -72,7 +84,7 @@ interface S {
   timerSec: number;
   intro: string;
   used: Record<string, number[]>;
-  phase: 'ready' | 'card' | 'result';
+  phase: 'ready' | 'card' | 'collect' | 'result';
   card: CardItem | null;
   deckId: string;
   turnIdx: number;
@@ -81,6 +93,8 @@ interface S {
   round: number;
   result: string;
   failed: boolean;
+  answerMode?: AnswerMode;
+  collectRound?: number;
 }
 
 const LEVEL_BY_DIFF: Record<Difficulty, number> = { leicht: 1, mittel: 2, hart: 3 };
@@ -111,6 +125,8 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
     round: 1,
     result: '',
     failed: false,
+    answerMode: config.phone ? defaultAnswerMode('multi') : 'laut',
+    collectRound: 0,
   }));
 
   const ctx: DeckCtx = { difficulty: session.difficulty, custom, intro: s.intro, players };
@@ -206,6 +222,59 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
   };
 
   const activePlayers = playersByIds(players, s.active);
+  const phoneOn = !!config.phone && s.answerMode === 'handy';
+
+  /** „Strand oder Berge?“ → ['Strand', 'Berge'] */
+  const eitherOptions = (text: string): [string, string] => {
+    const parts = text.replace(/\?\s*$/, '').split(/\s+oder\s+/i);
+    return parts.length === 2 ? [parts[0].trim(), parts[1].trim()] : ['Erste Option', 'Zweite Option'];
+  };
+
+  const phonePrompts = () => {
+    const card = s.card!;
+    if (config.phone === 'word') {
+      return activePlayers.map((p) => ({ playerId: p.id, title: 'Gedankenlesen', text: `Kategorie: ${card.text}\nTippe das erste Wort ein, das dir einfällt – die andere Person sieht es nicht.`, kind: 'text' as const, fields: ['Dein Wort'], seconds: 20, confirmLabel: 'Wort abgeben' }));
+    }
+    if (config.phone === 'either') {
+      const [a, b] = eitherOptions(card.text);
+      return players.map((p) => ({ playerId: p.id, title: 'Entweder oder', text: card.text, kind: 'choice' as const, options: [{ id: 'a', label: a }, { id: 'b', label: b }], confirmLabel: 'Entscheidung abgeben' }));
+    }
+    return players.map((p) => ({ playerId: p.id, title: 'Ich hab noch nie … (anonym)', text: card.text, kind: 'choice' as const, options: [{ id: 'ja', label: '🙋 Ich schon' }, { id: 'nein', label: '😇 Ich noch nie' }], confirmLabel: 'Anonym abgeben' }));
+  };
+
+  const evaluatePhone = (res: Record<string, PromptResponse>) => {
+    const card = s.card!;
+    let result = '';
+    let failed = false;
+    if (config.phone === 'word') {
+      const words = activePlayers.map((p) => ({ p, w: (res[p.id]?.values?.[0] ?? '').trim() }));
+      const same = words.length === 2 && !!words[0].w && normalizeAnswer(words[0].w) === normalizeAnswer(words[1].w);
+      const shown = words.map((x) => `${x.p.name}: „${x.w || '—'}“`).join(' · ');
+      if (same) {
+        activePlayers.forEach((p) => addScore(p.id, config.points ?? 1));
+        result = `🔮 Gedanken gelesen! ${shown}`;
+        playSound('success');
+      } else {
+        result = `Leider nicht – ${shown}`;
+        playSound('fail');
+      }
+    } else if (config.phone === 'either') {
+      const [a, b] = eitherOptions(card.text);
+      const na = Object.values(res).filter((r) => r.choice === 'a').length;
+      const nb = Object.values(res).filter((r) => r.choice === 'b').length;
+      const minority = na === nb ? null : na < nb ? a : b;
+      result = `${a}: ${na} · ${b}: ${nb}${minority ? ` – die Minderheit (${minority}) erklärt sich!` : ' – Gleichstand!'}`;
+      playSound('success');
+    } else {
+      // Anonym: es wird nur gezählt, niemand wird zugeordnet
+      const n = Object.values(res).filter((r) => r.choice === 'ja').length;
+      result = n === 0 ? 'Niemand?! Ihr seid ja Engel. 😇' : `${n} von ${Object.keys(res).length} ${n === 1 ? 'hat' : 'haben'} es schon getan! 😏 Wer mag, erzählt die Geschichte.`;
+      failed = n > 0 && !!config.manyIsConfession;
+      playSound('success');
+    }
+    logHistory(gameId, `${def.name}: ${card.text.slice(0, 60)} – ${result}`);
+    set({ ...s, phase: 'result', result, failed });
+  };
 
   // ---------- Setup ----------
   if (!s.started) {
@@ -244,6 +313,15 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
           )}
           {config.levels && <p className="text-xs text-muted mb-2">Schwierigkeit der Runde: <b>{session.difficulty}</b> (änderbar in der Rundenübersicht).</p>}
           {config.customKey && custom.length > 0 && <p className="text-xs text-muted mb-2">+ {custom.length} eigene Einträge aus den Einstellungen.</p>}
+          {config.phone && (
+            <AnswerModePicker
+              value={s.answerMode ?? 'laut'}
+              onChange={(v) => set({ ...s, answerMode: v })}
+              lautLabel={config.phone === 'word' ? '🗣️ Laut sagen' : config.phone === 'either' ? '✋ Handzeichen' : '🙋 Melden'}
+              handyHint={config.phone === 'word' ? 'Beide tippen ihr Wort geheim ein – die App vergleicht und vergibt die Punkte.' : config.phone === 'either' ? 'Jeder wählt geheim – die App zeigt, wie viele was gewählt haben.' : 'Jeder tippt anonym „Ich schon“ oder „Ich noch nie“ – gezeigt wird nur die Anzahl, nie Namen.'}
+              lautHint={config.phone === 'word' ? 'Auf 3 sagen beide gleichzeitig ein Wort.' : config.phone === 'either' ? 'Auf 3 zeigen alle gleichzeitig: linke Hand = erste, rechte Hand = zweite Option.' : 'Wer es schon getan hat, meldet sich – ihr tippt die Personen an.'}
+            />
+          )}
           {empty && <p className="text-rose-300 text-sm mb-2">Mit diesen Filtern gibt es keine Karten – wähle mehr Kategorien aus.</p>}
           <Button size="lg" block className="mt-3" disabled={empty} icon={<Play size={20} />} onClick={start}>Los geht's</Button>
         </Card>
@@ -305,7 +383,12 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
             </div>
           )}
 
-          {config.outcome === 'success-fail' && (
+          {phoneOn && (
+            <Button block size="xl" onClick={() => set({ ...s, phase: 'collect', collectRound: (s.collectRound ?? 0) + 1 })}>
+              📱 {config.phone === 'word' ? 'Wörter eingeben' : 'Jetzt am Handy antworten'}
+            </Button>
+          )}
+          {!phoneOn && config.outcome === 'success-fail' && (
             <div>
               {config.outcomeQuestion && <p className="text-center font-semibold mb-3">{config.outcomeQuestion}</p>}
               <div className="grid grid-cols-2 gap-3">
@@ -314,7 +397,7 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
               </div>
             </div>
           )}
-          {(config.outcome === 'pick-winner' || config.outcome === 'pick-many') && (
+          {!phoneOn && (config.outcome === 'pick-winner' || config.outcome === 'pick-many') && (
             <div>
               <p className="text-center font-semibold mb-3">{config.outcomeQuestion ?? (config.outcome === 'pick-winner' ? 'Wer hat gewonnen?' : 'Wer trifft zu?')}</p>
               <PlayerPicker
@@ -328,13 +411,23 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
               </Button>
             </div>
           )}
-          {config.outcome === 'none' && (
+          {!phoneOn && config.outcome === 'none' && (
             <Button block size="lg" onClick={() => finish('none')}>Nächste Karte</Button>
           )}
           <div className="flex justify-center">
             <Button variant="ghost" size="sm" icon={<SkipForward size={16} />} onClick={() => draw(s.deckId)}>Karte überspringen</Button>
           </div>
         </div>
+      )}
+
+      {s.phase === 'collect' && s.card && (
+        <PlayerPromptsFlow
+          key={`${stateKey}:cardflow:${s.collectRound}`}
+          flowKey={`${stateKey}:cardflow:${s.collectRound}`}
+          heading={s.card.text}
+          prompts={phonePrompts()}
+          onComplete={evaluatePhone}
+        />
       )}
 
       {s.phase === 'result' && (

@@ -12,7 +12,8 @@ const MORE_PATHS = ['/mehr', '/musik', '/stimmung', '/profile', '/statistiken', 
 export function Layout() {
   const loc = useLocation();
   const nav = useNavigate();
-  const showFab = !loc.pathname.startsWith('/musik');
+  // In Spielen sitzt der Musikwunsch in der Kopfleiste, damit nichts verdeckt wird
+  const showFab = !loc.pathname.startsWith('/musik') && !loc.pathname.startsWith('/runde/spiel/') && loc.pathname !== '/neu';
   const hasSession = useSession((s) => !!s.session);
   const tabs = [
     { to: '/', label: 'Startseite', icon: Home, active: loc.pathname === '/' },
@@ -53,7 +54,7 @@ export function Layout() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <RoomBanner />
-        <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-40 lg:pb-12 safe-top">
+        <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+10rem)] lg:pb-12 safe-top">
           <Outlet />
         </main>
       </div>
@@ -61,7 +62,7 @@ export function Layout() {
       {showFab && (
         <button
           onClick={() => nav('/musik?neu=1')}
-          className="lg:hidden fixed right-3 bottom-[80px] z-30 h-10 pl-3 pr-4 rounded-full bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white text-sm font-semibold flex items-center gap-1.5 shadow-lg shadow-black/50 ring-1 ring-white/15 active:scale-95"
+          className="lg:hidden fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 h-10 pl-3 pr-4 rounded-full bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white text-sm font-semibold flex items-center gap-1.5 shadow-lg shadow-black/50 ring-1 ring-white/15 active:scale-95"
           aria-label="Musikwunsch einreichen"
         >
           <Music2 size={16} /> Musikwunsch

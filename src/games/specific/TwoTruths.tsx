@@ -3,7 +3,7 @@ import { useGameState, useSession } from '@/store/session';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Toggle } from '@/components/ui/Field';
+import { AnswerModePicker } from '@/components/game/AnswerMode';
 import { GameShell } from '@/components/game/GameShell';
 import { PlayerPromptsFlow } from '@/components/game/PlayerPromptsFlow';
 import { getGame } from '../lookup';
@@ -42,7 +42,12 @@ export function TwoTruths({ gameId, stateKey, players }: GameProps) {
       {s.phase === 'tell' && (
         <Card>
           <p className="text-lg mb-3">{teller.name} nennt drei Aussagen über sich: <b>zwei wahre und eine Lüge</b>. Nummeriert sie laut mit 1, 2, 3.</p>
-          <Toggle checked={s.secret} onChange={(v) => set({ ...s, secret: v })} label="Geheim abstimmen" hint="Sonst stimmen alle offen per Handzeichen ab." />
+          <AnswerModePicker
+            value={s.secret ? 'handy' : 'laut'}
+            onChange={(v) => set({ ...s, secret: v === 'handy' })}
+            handyHint="Alle tippen geheim, welche Aussage gelogen ist – die App zählt die Treffer."
+            lautHint="Alle zeigen offen per Handzeichen – ihr tragt die Tipps danach ein."
+          />
           <Button block size="lg" className="mt-3" onClick={() => { setOpenVotes({}); set({ ...s, phase: 'vote', votes: {} }); }}>Alle Aussagen gehört – abstimmen</Button>
         </Card>
       )}

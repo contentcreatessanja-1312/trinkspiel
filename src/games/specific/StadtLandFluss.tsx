@@ -6,7 +6,8 @@ import { LETTERS, pick } from '@/lib/random';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Input, Stepper, Segmented } from '@/components/ui/Field';
+import { Input, Stepper } from '@/components/ui/Field';
+import { AnswerModePicker, defaultAnswerMode } from '@/components/game/AnswerMode';
 import { GameShell } from '@/components/game/GameShell';
 import { PlayerPromptsFlow } from '@/components/game/PlayerPromptsFlow';
 import { Countdown } from '@/components/game/Countdown';
@@ -24,7 +25,8 @@ interface S {
   started: boolean;
   cats: string[];
   timerSec: number;
-  inputMode: 'app' | 'paper';
+  /** phone = Antwortblatt am Handy (ohne Papier) · paper = Zettel & Stift · app = alte Spielstände */
+  inputMode: 'phone' | 'paper' | 'app';
   usedLetters: string[];
   letter: string;
   round: number;
@@ -68,7 +70,7 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
     started: false,
     cats: ['Stadt', 'Land', 'Fluss', 'Prominente', 'Ausreden', 'Dinge im Schlafzimmer'],
     timerSec: 90,
-    inputMode: 'app',
+    inputMode: defaultAnswerMode('always') === 'handy' ? 'phone' : 'paper',
     usedLetters: [],
     letter: '',
     round: 0,
@@ -85,13 +87,14 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
     const pool = LETTERS.filter((l) => !s.usedLetters.includes(l));
     const letter = pick(pool.length ? pool : LETTERS);
     playSound('success');
-    set({ ...s, letter, usedLetters: pool.length ? [...s.usedLetters, letter] : [letter], round: s.round + 1, phase: 'writing', timer: startTimer(s.timerSec), answers: {}, valid: {}, roundScores: {} });
+    const phone = s.inputMode !== 'paper';
+    set({ ...s, inputMode: phone ? 'phone' : 'paper', letter, usedLetters: pool.length ? [...s.usedLetters, letter] : [letter], round: s.round + 1, phase: phone ? 'collect' : 'writing', timer: phone ? idleTimer(s.timerSec) : startTimer(s.timerSec), answers: {}, valid: {}, roundScores: {} });
     setManualCount({});
   };
 
   const stop = () => {
     playSound('alarm');
-    set({ ...s, phase: s.inputMode === 'app' ? 'collect' : 'review', timer: { ...s.timer, endsAt: null, remaining: 0 } });
+    set({ ...s, phase: 'review', timer: { ...s.timer, endsAt: null, remaining: 0 } });
   };
 
   if (!s.started) {
@@ -109,11 +112,13 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
             <span className="font-medium">Zeitlimit</span>
             <Stepper value={s.timerSec} min={30} max={300} step={15} suffix="s" onChange={(v) => set({ ...s, timerSec: v })} />
           </div>
-          <div className="text-sm font-semibold mb-2">Antworten eingeben</div>
-          <Segmented value={s.inputMode} onChange={(v) => set({ ...s, inputMode: v })} options={[{ value: 'app', label: 'In der App' }, { value: 'paper', label: 'Auf Papier' }]} />
-          <p className="text-xs text-muted mt-2">
-            {s.inputMode === 'app' ? 'Nach Ablauf der Zeit gibt jeder seine Antworten ein (Gerät weitergeben oder eigenes Handy). Die App erkennt doppelte Antworten und zählt Punkte.' : 'Jeder schreibt auf Papier – die Punkte tragt ihr am Ende ein.'}
-          </p>
+          <AnswerModePicker
+            value={s.inputMode === 'paper' ? 'laut' : 'handy'}
+            onChange={(v) => set({ ...s, inputMode: v === 'handy' ? 'phone' : 'paper' })}
+            lautLabel="📝 Auf Papier"
+            handyHint={`Kein Papier nötig: Jede Person bekommt ein Antwortblatt mit Buchstabe, allen Kategorien und ${s.timerSec} Sekunden Zeit. Mit eigenen Handys spielen alle gleichzeitig. Am Ende erkennt die App doppelte Antworten und zählt die Punkte.`}
+            lautHint="Jeder schreibt auf einen Zettel. Die App zeigt Buchstabe und Zeit, die Punkte tragt ihr am Ende ein."
+          />
           <Button size="lg" block className="mt-4" disabled={s.cats.length < 2} icon={<Play size={20} />} onClick={() => set({ ...s, started: true })}>Spiel starten</Button>
         </Card>
       </GameShell>
@@ -142,7 +147,7 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
           <div className="text-[7rem] leading-none font-black text-gradient anim-pop">{s.letter}</div>
           <div className="flex flex-wrap justify-center gap-2">{s.cats.map((c) => <span key={c} className="px-3 py-1 rounded-full bg-surface-2 border border-line text-sm font-semibold">{c}</span>)}</div>
           <Countdown timer={s.timer} onChange={(t) => set({ ...s, timer: t })} onEnd={stop} />
-          <p className="text-muted">{s.inputMode === 'app' ? 'Überlegt euch eure Antworten (gerne auf einem Zettel) – nach Ablauf trägt jeder sie ein.' : 'Schreibt eure Antworten auf!'}</p>
+          <p className="text-muted">Schreibt eure Antworten auf!</p>
           <Button variant="danger" size="lg" block onClick={stop}>STOPP – Ich bin fertig!</Button>
         </div>
       )}
@@ -151,8 +156,8 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
         <PlayerPromptsFlow
           key={`${stateKey}:slfflow:${s.round}`}
           flowKey={`${stateKey}:slfflow:${s.round}`}
-          heading={`Buchstabe ${s.letter}`}
-          prompts={players.map((p) => ({ playerId: p.id, title: `Deine Antworten mit „${s.letter}“`, kind: 'text' as const, fields: s.cats, confirmLabel: 'Antworten abschicken' }))}
+          heading={`Runde ${s.round} – der Buchstabe erscheint erst, wenn du dran bist`}
+          prompts={players.map((p) => ({ playerId: p.id, title: 'Dein Antwortblatt', secret: s.letter, text: `Alles mit „${s.letter}“ – du hast ${s.timerSec} Sekunden. Leere Felder sind erlaubt.`, kind: 'text' as const, fields: s.cats, seconds: s.timerSec, confirmLabel: 'Fertig – abgeben' }))}
           onComplete={(res) => {
             const answers: Answers = {};
             const valid: Valid = {};
@@ -166,7 +171,7 @@ export function StadtLandFluss({ gameId, stateKey, players }: GameProps) {
         />
       )}
 
-      {s.phase === 'review' && s.inputMode === 'app' && (
+      {s.phase === 'review' && s.inputMode !== 'paper' && (
         <Card>
           <h3 className="font-black text-lg mb-1">Antworten prüfen</h3>
           <p className="text-sm text-muted mb-4">Tippe auf eine Antwort, um sie als gültig/ungültig zu markieren. Doppelte Antworten sind markiert.</p>

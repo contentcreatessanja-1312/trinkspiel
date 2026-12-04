@@ -216,7 +216,7 @@ export function EventPrompter() {
   const kind = photoDue ? 'foto' : 'surprise';
 
   return (
-    <div className="fixed inset-x-3 bottom-[140px] lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 rounded-3xl border border-neon-pink/50 bg-surface p-4 shadow-2xl anim-pop" role="status">
+    <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+128px)] lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 rounded-3xl border border-neon-pink/50 bg-surface p-4 shadow-2xl anim-pop" role="status">
       <div className="flex gap-3">
         {kind === 'foto' ? <Camera className="text-neon-pink shrink-0" /> : <Sparkles className="text-amber-300 shrink-0" />}
         <div className="flex-1">

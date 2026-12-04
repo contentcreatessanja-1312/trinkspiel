@@ -5,7 +5,7 @@ import { Card, SectionTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input, Segmented, Stepper, Toggle } from '@/components/ui/Field';
 import { ConfirmDialog } from '@/components/ui/Modal';
-import { useSettings, type DrinkMode, type Theme } from '@/store/settings';
+import { useSettings, type DrinkMode, type AnswerMode, type Theme } from '@/store/settings';
 import { useCustom, CUSTOM_KEYS, type CustomKey } from '@/store/custom';
 import { storageIsPersistent } from '@/lib/storage';
 import { onlineConfigured } from '@/realtime/transport';
@@ -43,6 +43,11 @@ export default function Settings() {
         <Row label="Herunterzählen" hint="3-2-1 vor Zügen (0 = aus)"><Stepper value={s.countdownSec} min={0} max={10} suffix=" s" onChange={(v) => s.set({ countdownSec: v })} /></Row>
         <Row label="Standard-Spielzeit pro Zug"><Stepper value={s.defaultTurnSec} min={15} max={300} step={15} suffix=" s" onChange={(v) => s.set({ defaultTurnSec: v })} /></Row>
         <Row label="Standard-Spieleranzahl"><Stepper value={s.defaultPlayers} min={2} max={20} onChange={(v) => s.set({ defaultPlayers: v })} /></Row>
+        <div className="py-3">
+          <div className="font-medium">Antworten</div>
+          <div className="text-xs text-muted mb-2">„Am Handy“: Antwortblätter, Tipps und Abstimmungen in der App – kein Papier und Stift nötig. Bei schnellen Spielen gilt das, sobald jeder sein eigenes Handy hat. In jedem Spiel umstellbar.</div>
+          <Segmented<AnswerMode> value={s.answerMode ?? 'handy'} onChange={(v) => s.set({ answerMode: v })} options={[{ value: 'handy', label: '📱 Am Handy' }, { value: 'laut', label: '🗣️ Laut / Papier' }]} />
+        </div>
         <Toggle checked={s.scoringDefault} onChange={(v) => s.set({ scoringDefault: v })} label="Punktewertung standardmäßig an" />
         <Toggle checked={s.hideSensitive} onChange={(v) => s.set({ hideSensitive: v })} label="Sensible Fragen standardmäßig ausblenden" />
         <Toggle checked={s.musicNotifications} onChange={(v) => s.set({ musicNotifications: v })} label="Musikwunsch-Benachrichtigungen" hint="Hinweis, wenn ein neuer Wunsch eingeht" />

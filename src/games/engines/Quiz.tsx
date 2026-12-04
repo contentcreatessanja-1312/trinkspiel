@@ -5,7 +5,7 @@ import { drawIndex, pick, randInt, shuffle } from '@/lib/random';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Toggle } from '@/components/ui/Field';
+import { AnswerModePicker, defaultAnswerMode } from '@/components/game/AnswerMode';
 import { GameShell } from '@/components/game/GameShell';
 import { PlayerPicker } from '@/components/game/Scoreboard';
 import { PlayerPromptsFlow } from '@/components/game/PlayerPromptsFlow';
@@ -60,7 +60,7 @@ export function Quiz({ gameId, stateKey, players, config }: GameProps & { config
 
   const [s, set] = useGameState<S>(stateKey + ':quiz', {
     started: false,
-    secretAnswers: config.kind === 'estimate',
+    secretAnswers: config.kind === 'estimate' || defaultAnswerMode('multi') === 'handy',
     cats: config.categories ?? [],
     used: [],
     idx: -1,
@@ -129,11 +129,11 @@ export function Quiz({ gameId, stateKey, players, config }: GameProps & { config
             </div>
           )}
           {!config.roulette && (
-            <Toggle
-              checked={s.secretAnswers}
-              onChange={(v) => set({ ...s, secretAnswers: v })}
-              label="Antworten geheim eingeben"
-              hint="Jeder gibt seine Antwort einzeln (Gerät weitergeben oder eigenes Handy) – die App wertet automatisch aus."
+            <AnswerModePicker
+              value={s.secretAnswers ? 'handy' : 'laut'}
+              onChange={(v) => set({ ...s, secretAnswers: v === 'handy' })}
+              handyHint="Jeder tippt seine Antwort geheim ein – die App wertet automatisch aus und verteilt die Punkte."
+              lautHint={config.kind === 'estimate' ? 'Jeder sagt seine Schätzung laut – ihr wählt danach, wer am nächsten dran war.' : 'Antwortet laut oder per Handzeichen – danach auflösen und die Richtigen antippen.'}
             />
           )}
           <Button size="lg" block className="mt-4" disabled={pool.length === 0} icon={<Play size={20} />} onClick={() => { set({ ...s, started: true }); }}>Quiz starten</Button>
@@ -253,7 +253,7 @@ export function Quiz({ gameId, stateKey, players, config }: GameProps & { config
         />
       )}
       {s.phase === 'question' && !s.secretAnswers && !config.roulette && (
-        <p className="mt-3 text-center text-sm text-muted">Antwortet laut, per Handzeichen oder schreibt es auf – dann auflösen.</p>
+        <p className="mt-3 text-center text-sm text-muted">Antwortet laut oder per Handzeichen – dann auflösen.</p>
       )}
     </GameShell>
   );

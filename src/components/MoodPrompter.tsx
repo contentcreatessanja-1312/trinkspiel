@@ -25,7 +25,7 @@ export function MoodPrompter() {
   const due = enabled && hasSession && now - lastPromptAt > interval * 60000 && now > snoozedUntil && !loc.pathname.startsWith('/stimmung');
   if (!due) return null;
   return (
-    <div className="fixed inset-x-3 bottom-[140px] lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 rounded-3xl border border-neon-violet/50 bg-surface p-4 shadow-2xl anim-pop">
+    <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+128px)] lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 rounded-3xl border border-neon-violet/50 bg-surface p-4 shadow-2xl anim-pop">
       <div className="flex gap-3">
         <HeartPulse className="text-neon-pink shrink-0" />
         <div className="flex-1">

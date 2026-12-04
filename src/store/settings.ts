@@ -4,6 +4,8 @@ import { safeStorage } from '@/lib/storage';
 
 export type DrinkMode = 'aus' | 'alkoholfrei' | 'optional';
 export type Theme = 'dark' | 'darker' | 'light';
+/** handy = Antworten in der App (ohne Papier), laut = mündlich, Handzeichen oder Papier */
+export type AnswerMode = 'handy' | 'laut';
 
 export interface SettingsState {
   theme: Theme;
@@ -20,6 +22,7 @@ export interface SettingsState {
   musicNotifications: boolean;
   drinkMode: DrinkMode;
   hideSensitive: boolean;
+  answerMode: AnswerMode;
   /** Zufällige Foto-Aufgaben während eines Abends */
   photoChallenges: boolean;
   photoIntervalMin: number;
@@ -45,6 +48,7 @@ const defaults = {
   musicNotifications: true,
   drinkMode: 'aus' as DrinkMode,
   hideSensitive: false,
+  answerMode: 'handy' as AnswerMode,
   photoChallenges: true,
   photoIntervalMin: 40,
   surpriseMode: false,

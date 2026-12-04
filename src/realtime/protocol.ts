@@ -65,6 +65,8 @@ export interface PlayerPrompt {
   options?: PromptOption[];
   fields?: string[];
   confirmLabel?: string;
+  /** Zeitlimit in Sekunden: läuft ab Anzeige, danach wird automatisch abgegeben */
+  seconds?: number;
 }
 
 export interface PromptResponse {

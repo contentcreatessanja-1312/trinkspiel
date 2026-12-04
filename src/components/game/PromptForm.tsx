@@ -1,16 +1,51 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Timer } from 'lucide-react';
+import { playSound } from '@/lib/sound';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 import { cn } from '@/lib/cn';
 import type { PlayerPrompt, PromptResponse } from '@/realtime/protocol';
 
 /** Zeigt eine geheime Aufforderung und nimmt die Antwort entgegen (Gemeinschaftsgerät & eigenes Handy). */
-export function PromptForm({ prompt, onSubmit, busy }: { prompt: PlayerPrompt; onSubmit: (r: PromptResponse) => void; busy?: boolean }) {
+export function PromptForm({ prompt, onSubmit, busy }: { prompt: PlayerPrompt; onSubmit: (r: PromptResponse) => void | boolean | Promise<void | boolean>; busy?: boolean }) {
   const [choice, setChoice] = useState<string | null>(null);
   const [values, setValues] = useState<string[]>(() => (prompt.fields ?? []).map(() => ''));
+  // Optionales Zeitlimit: startet beim Anzeigen, bei 0 wird automatisch abgegeben
+  const [endsAt] = useState(() => (prompt.seconds ? Date.now() + prompt.seconds * 1000 : 0));
+  const [left, setLeft] = useState(prompt.seconds ?? 0);
+  const sent = useRef(false);
+  const latest = useRef({ choice, values });
+  latest.current = { choice, values };
+  const build = (c: string | null, v: string[]): PromptResponse =>
+    prompt.kind === 'choice' ? (c ? { choice: c } : {}) : prompt.kind === 'text' ? { values: v.map((x) => x.trim()) } : {};
+  const submit = (r: PromptResponse) => {
+    if (sent.current) return;
+    sent.current = true;
+    // false = Senden fehlgeschlagen → erneutes Abgeben erlauben
+    void Promise.resolve(onSubmit(r)).then((res) => { if (res === false) sent.current = false; });
+  };
+  useEffect(() => {
+    if (!endsAt) return;
+    const iv = setInterval(() => {
+      const rest = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setLeft(rest);
+      if (rest <= 5 && rest > 0) playSound('tick');
+      if (rest === 0) {
+        clearInterval(iv);
+        playSound('alarm');
+        submit(build(latest.current.choice, latest.current.values));
+      }
+    }, 250);
+    return () => clearInterval(iv);
+  }, []); // eslint-disable-line
   return (
     <div className="anim-pop">
       <div className="text-sm uppercase tracking-widest text-muted font-semibold mb-2">{prompt.title}</div>
+      {endsAt > 0 && (
+        <div className={cn('sticky top-2 z-10 mb-3 flex items-center justify-center gap-2 rounded-2xl border px-4 py-2 font-black tabular-nums text-xl backdrop-blur', left <= 10 ? 'border-rose-500/60 bg-rose-950/80 text-rose-200' : 'border-line bg-surface/90')} role="timer" aria-live="off">
+          <Timer size={20} /> {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+        </div>
+      )}
       {prompt.secret && (
         <div className="my-4 rounded-3xl border border-neon-violet/50 bg-gradient-to-br from-[#2e1065] to-[#4a044e] p-6 text-center glow-violet">
           <div className="text-3xl sm:text-4xl font-black break-words">{prompt.secret}</div>
@@ -54,7 +89,7 @@ export function PromptForm({ prompt, onSubmit, busy }: { prompt: PlayerPrompt; o
         block
         size="lg"
         disabled={busy || (prompt.kind === 'choice' && !choice)}
-        onClick={() => onSubmit(prompt.kind === 'choice' ? { choice: choice! } : prompt.kind === 'text' ? { values: values.map((v) => v.trim()) } : {})}
+        onClick={() => submit(build(choice, values))}
       >
         {prompt.confirmLabel ?? (prompt.kind === 'info' ? 'Verstanden – verbergen' : 'Bestätigen')}
       </Button>

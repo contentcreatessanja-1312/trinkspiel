@@ -31,6 +31,7 @@ import More from '@/pages/More';
 import { usePhotos } from '@/store/photos';
 import { requestPersistence } from '@/lib/photoDb';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Welcome } from '@/components/profile/Welcome';
 
 setGameNameResolver((id) => getGame(id)?.name ?? id);
 
@@ -84,6 +85,7 @@ export default function App() {
   return (
     <HashRouter>
       <Toaster />
+      <Welcome />
       <ErrorBoundary>
         <Routes>
           <Route element={<Layout />}>

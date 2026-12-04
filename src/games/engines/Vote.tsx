@@ -7,6 +7,7 @@ import { playSound } from '@/lib/sound';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Toggle, Stepper } from '@/components/ui/Field';
+import { AnswerModePicker } from '@/components/game/AnswerMode';
 import { GameShell } from '@/components/game/GameShell';
 import { PlayerPromptsFlow } from '@/components/game/PlayerPromptsFlow';
 import { DrinkHint } from '@/components/game/DrinkHint';
@@ -116,7 +117,13 @@ export function Vote({ gameId, stateKey, players, config }: GameProps & { config
             </div>
           )}
           {!config.majorityScoring && (
-            <Toggle checked={s.anonymous} onChange={(v) => set({ ...s, anonymous: v })} label="Anonym abstimmen" hint="Jeder stimmt geheim ab. Ergebnisse erst, wenn alle abgestimmt haben – ohne Namen." />
+            <AnswerModePicker
+              value={s.anonymous ? 'handy' : 'laut'}
+              onChange={(v) => set({ ...s, anonymous: v === 'handy' })}
+              lautLabel="👉 Zeigen"
+              handyHint="Jeder stimmt geheim ab. Das Ergebnis erscheint erst, wenn alle abgestimmt haben – ohne Namen."
+              lautHint="Auf 3 zeigen alle gleichzeitig – ihr tragt danach ein, wie viele Stimmen es gab."
+            />
           )}
           {config.majorityScoring && <p className="text-sm text-muted mb-2">Abgestimmt wird geheim; wer in der Mehrheit ist, bekommt einen Punkt.</p>}
           <Button size="lg" block className="mt-4" icon={<Play size={20} />} disabled={!config.freeForm && pool.length === 0} onClick={() => set({ ...s, started: true })}>Los geht's</Button>
