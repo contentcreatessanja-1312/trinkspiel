@@ -13,7 +13,7 @@ export interface PublicPlayer {
   hasProfile?: boolean;
 }
 
-/** Aktuelles Gruppenereignis (Foto-Challenge oder Überraschung) – für alle sichtbar. */
+/** Aktuelles Gruppenereignis (Foto-Aufgabe oder Überraschung) – für alle sichtbar. */
 export interface PublicEvent {
   id: string;
   kind: 'foto' | 'surprise';

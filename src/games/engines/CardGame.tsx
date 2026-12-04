@@ -299,7 +299,7 @@ export function CardGame({ gameId, stateKey, players, config }: GameProps & { co
               <Countdown timer={s.timer} onChange={(t) => set({ ...s, timer: t })} />
               {s.timer.endsAt === null && s.timer.remaining === null && (
                 <Button variant="cyan" icon={<Play size={18} />} onClick={() => (settings.countdownSec > 0 ? setCountIn(true) : set({ ...s, timer: startTimer(s.timerSec) }))}>
-                  Timer starten
+                  Stoppuhr starten
                 </Button>
               )}
             </div>

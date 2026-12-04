@@ -23,7 +23,7 @@ export function transportKind(): TransportKind {
 /** Demo-Transport: funktioniert nur zwischen Tabs/Fenstern desselben Browsers auf demselben Gerät. */
 function localTransport(code: string): Transport {
   if (typeof BroadcastChannel === 'undefined') {
-    throw new Error('Dein Browser unterstützt den lokalen Demo-Kanal nicht.');
+    throw new Error('Dein Browser unterstützt den lokalen Probekanal nicht.');
   }
   const ch = new BroadcastChannel('pz-room-' + code);
   const listeners = new Set<(m: WireMsg) => void>();

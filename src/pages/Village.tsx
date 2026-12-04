@@ -35,7 +35,7 @@ export default function Village() {
 
   return (
     <div>
-      <PageHeader title="🏡 Dörfchen-Spiele" back sub="Euer Bereich für eigene Spiele und lokale Varianten. Ihr legt die Regeln fest – die App übernimmt Karten, Reihenfolge, Timer und Punkte." />
+      <PageHeader title="🏡 Dörfchen-Spiele" back sub="Euer Bereich für eigene Spiele und lokale Varianten. Ihr legt die Regeln fest – die App übernimmt Karten, Reihenfolge, Zeit und Punkte." />
       <Button size="lg" block icon={<Plus size={20} />} onClick={() => setDraft({ ...empty })}>Eigene Variante erstellen</Button>
 
       <div className="grid gap-3 mt-5">
@@ -78,7 +78,7 @@ export default function Village() {
             <div><Label>Kurzbeschreibung</Label><Input value={draft.description} maxLength={120} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></div>
             <div><Label hint="Eine Regel pro Zeile">Eure Regeln</Label><TextArea value={draft.rules} onChange={(e) => setDraft({ ...draft, rules: e.target.value })} /></div>
             <div><Label hint="Eine Karte (Aufgabe/Frage) pro Zeile. {p} = zufälliger Spieler">Karten *</Label><TextArea className="min-h-40" value={draft.promptsText} onChange={(e) => setDraft({ ...draft, promptsText: e.target.value })} /></div>
-            <div className="flex items-center justify-between"><span className="font-medium">Timer pro Zug (0 = aus)</span><Stepper value={draft.turnSec} min={0} max={300} step={5} suffix=" s" onChange={(v) => setDraft({ ...draft, turnSec: v })} /></div>
+            <div className="flex items-center justify-between"><span className="font-medium">Zeit pro Zug (0 = aus)</span><Stepper value={draft.turnSec} min={0} max={300} step={5} suffix=" s" onChange={(v) => setDraft({ ...draft, turnSec: v })} /></div>
             <Toggle checked={draft.scoring} onChange={(v) => setDraft({ ...draft, scoring: v })} label="Geschafft/Nicht geschafft mit Punkten" />
             <Button type="submit" size="lg" block>Speichern</Button>
           </form>

@@ -83,11 +83,11 @@ export default function Memories() {
 
   return (
     <div>
-      <PageHeader title="📸 Unsere Erinnerungen" sub="Fotos und Foto-Challenges eurer Spieleabende – nur auf diesem Gerät gespeichert." />
+      <PageHeader title="📸 Unsere Erinnerungen" sub="Fotos und Foto-Aufgaben eurer Spieleabende – nur auf diesem Gerät gespeichert." />
 
       <div className="grid grid-cols-2 gap-3 mb-5">
         <Button size="lg" icon={<Camera size={20} />} onClick={() => setCapture(true)}>Foto aufnehmen</Button>
-        <Button size="lg" variant="secondary" icon={<Sparkles size={20} />} disabled={!session} onClick={() => triggerPhotoChallenge()} title={session ? undefined : 'Nur während eines Spieleabends'}>Foto-Challenge</Button>
+        <Button size="lg" variant="secondary" icon={<Sparkles size={20} />} disabled={!session} onClick={() => triggerPhotoChallenge()} title={session ? undefined : 'Nur während eines Spieleabends'}>Foto-Aufgabe</Button>
       </div>
 
       {(groups.length > 1 || peopleWithPhotos.length > 0) && (
@@ -116,7 +116,7 @@ export default function Memories() {
         <Card className="text-center py-10">
           <ImageOff className="mx-auto mb-3 text-muted" size={40} />
           <p className="font-semibold">Noch keine Erinnerungen</p>
-          <p className="text-sm text-muted mt-1">Startet eine Foto-Challenge während eines Spieleabends oder nehmt einfach ein Foto auf.</p>
+          <p className="text-sm text-muted mt-1">Startet eine Foto-Aufgabe während eines Spieleabends oder nehmt einfach ein Foto auf.</p>
         </Card>
       )}
 

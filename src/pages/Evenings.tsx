@@ -32,7 +32,7 @@ export default function Evenings() {
 
   return (
     <div>
-      <PageHeader title="🗓️ Spieleabende" sub="Eure Chronik – alle Abende mit Ergebnissen, Timeline und Fotos." />
+      <PageHeader title="🗓️ Spieleabende" sub="Eure Chronik – alle Abende mit Ergebnissen, Ablauf und Fotos." />
 
       {session && (
         <Card className="mb-4 flex items-center gap-3 border-neon-violet/60">

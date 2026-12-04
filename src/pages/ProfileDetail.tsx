@@ -120,12 +120,12 @@ export default function ProfileDetail() {
       <SectionTitle>Persönliche Einstellungen</SectionTitle>
       <Card className="divide-y divide-line mb-6">
         <Toggle checked={!!profile.isMe} onChange={(v) => setMe(v ? profile.id : null)} label="Das bin ich" hint="Wird beim Beitreten auf diesem Gerät vorgeschlagen." />
-        <Toggle checked={profile.settings.photoOptOut} onChange={(v) => update(profile.id, { settings: { photoOptOut: v } })} label="Nicht für Personen-Foto-Challenges auswählen" hint="Gruppenfotos bleiben freiwillig – Zustimmung wird immer abgefragt." />
+        <Toggle checked={profile.settings.photoOptOut} onChange={(v) => update(profile.id, { settings: { photoOptOut: v } })} label="Nicht für Personen-Foto-Aufgaben auswählen" hint="Gruppenfotos bleiben freiwillig – Zustimmung wird immer abgefragt." />
         <Toggle checked={profile.settings.noDrinkHints} onChange={(v) => update(profile.id, { settings: { noDrinkHints: v } })} label="Keine Trink-Hinweise, wenn ich mitspiele" hint="Dann zeigt die App nur alkoholfreie Alternativen – ohne zu verraten, warum." />
         <Toggle checked={profile.settings.hideSensitive} onChange={(v) => update(profile.id, { settings: { hideSensitive: v } })} label="Sensible Fragen ausblenden, wenn ich mitspiele" />
         <div className="py-3 flex items-center justify-between gap-3">
-          <span className="font-medium">Lieblingskategorie</span>
-          <select value={profile.settings.favoriteCategory ?? ''} onChange={(e) => update(profile.id, { settings: { favoriteCategory: e.target.value || undefined } })} className="h-10 rounded-xl bg-surface-2 border border-line px-3">
+          <span className="font-medium shrink-0">Lieblingskategorie</span>
+          <select value={profile.settings.favoriteCategory ?? ''} onChange={(e) => update(profile.id, { settings: { favoriteCategory: e.target.value || undefined } })} className="h-10 min-w-0 max-w-[55%] rounded-xl bg-surface-2 border border-line px-3">
             <option value="">Keine</option>
             {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
           </select>

@@ -28,10 +28,10 @@ function freshFirst<T extends { id: string }>(list: T[], used: string[]): T[] {
   return shuffle(unused.length ? unused : list);
 }
 
-/** Wählt eine Foto-Challenge – abwechselnd Gruppe / Personen / Kreativ, ohne Wiederholung. */
+/** Wählt eine Foto-Aufgabe – abwechselnd Gruppe / Personen / Kreativ, ohne Wiederholung. */
 export function buildPhotoChallenge(ctx: EventContext, kindHint?: PhotoChallenge['kind']): { challenge: PhotoChallenge; usedId: string } {
   const eligible = ctx.players.filter((p) => !ctx.photoOptOut(p));
-  const custom = ctx.customPhoto.map((t, i) => ({ id: 'ph-c' + i + ':' + t.slice(0, 20), kind: 'frei' as const, people: 0 as const, title: 'Eigene Foto-Challenge', text: t }));
+  const custom = ctx.customPhoto.map((t, i) => ({ id: 'ph-c' + i + ':' + t.slice(0, 20), kind: 'frei' as const, people: 0 as const, title: 'Eigene Foto-Aufgabe', text: t }));
   let pool = [...PHOTO_TEMPLATES, ...custom].filter((t) => t.people === 0 || t.people <= eligible.length);
   if (kindHint) { const k = pool.filter((t) => t.kind === kindHint); if (k.length) pool = k; }
   // Abwechslung: zuletzt genutzte Art vermeiden

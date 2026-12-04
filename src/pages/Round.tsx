@@ -67,7 +67,7 @@ export default function Round() {
 
   return (
     <div>
-      <PageHeader title={session.groupName} sub={`${session.players.length} Personen · ${session.mode === 'multi' ? 'Mehrere Smartphones' : 'Gemeinschaftsgerät'} · seit ${formatTime(session.startedAt)} Uhr`} />
+      <PageHeader title={session.groupName} sub={`${session.players.length} Personen · ${session.mode === 'multi' ? 'Mehrere Handys' : 'Gemeinschaftsgerät'} · seit ${formatTime(session.startedAt)} Uhr`} />
 
       {left !== null && (
         <p className={`mb-3 text-center text-sm font-semibold rounded-xl py-2 ${left <= 0 ? 'bg-amber-950/60 text-amber-100' : 'bg-surface-2 text-muted'}`}>
@@ -81,7 +81,7 @@ export default function Round() {
         </Button>
       )}
       <div className="grid grid-cols-2 gap-3 mt-3">
-        <Button variant="secondary" icon={<Camera size={18} />} onClick={() => triggerPhotoChallenge()}>Foto-Challenge</Button>
+        <Button variant="secondary" icon={<Camera size={18} />} onClick={() => triggerPhotoChallenge()}>Foto-Aufgabe</Button>
         <Button variant="secondary" icon={<Sparkles size={18} />} onClick={() => triggerSurprise()}>Überraschung</Button>
       </div>
 
@@ -161,7 +161,7 @@ export default function Round() {
 
       {(session.timeline?.length ?? 0) > 0 && (
         <>
-          <SectionTitle action={(session.timeline?.length ?? 0) > 8 ? <Button variant="ghost" size="sm" onClick={() => setShowAllTimeline(!showAllTimeline)}>{showAllTimeline ? 'Weniger' : 'Alle'}</Button> : undefined}>Timeline des Abends</SectionTitle>
+          <SectionTitle action={(session.timeline?.length ?? 0) > 8 ? <Button variant="ghost" size="sm" onClick={() => setShowAllTimeline(!showAllTimeline)}>{showAllTimeline ? 'Weniger' : 'Alle'}</Button> : undefined}>Ablauf des Abends</SectionTitle>
           <Card className="grid gap-1.5 text-sm">
             {[...(session.timeline ?? [])].reverse().slice(0, showAllTimeline ? 400 : 8).map((t) => (
               <div key={t.id} className="flex gap-3"><span className="text-muted tabular-nums shrink-0">{formatClock(t.at)}</span><span>{t.text}</span></div>
@@ -185,11 +185,11 @@ export default function Round() {
         <Button variant="secondary" block icon={<PauseCircle size={18} />} onClick={() => setSuspendOpen(true)}>Abend unterbrechen</Button>
         <Button variant="danger" block icon={<Flag size={18} />} onClick={() => setEndOpen(true)}>Runde beenden</Button>
       </div>
-      <ConfirmDialog open={suspendOpen} onClose={() => setSuspendOpen(false)} title="Abend unterbrechen?" text="Spielstand, Punkte und Timeline werden gespeichert. Unter „Spieleabende“ könnt ihr später genau hier weitermachen." confirmLabel="Unterbrechen" onConfirm={() => { stopHosting(false); st.suspendSession(); toast('Abend gespeichert – bis bald! 👋'); nav('/abende'); }} />
+      <ConfirmDialog open={suspendOpen} onClose={() => setSuspendOpen(false)} title="Abend unterbrechen?" text="Spielstand, Punkte und Ablauf werden gespeichert. Unter „Spieleabende“ könnt ihr später genau hier weitermachen." confirmLabel="Unterbrechen" onConfirm={() => { stopHosting(false); st.suspendSession(); toast('Abend gespeichert – bis bald! 👋'); nav('/abende'); }} />
 
       <ConfirmDialog open={!!removeId} onClose={() => setRemoveId(null)} title="Spieler entfernen?" text="Die Punkte dieser Person gehen verloren." danger confirmLabel="Entfernen" onConfirm={() => removeId && st.removePlayer(removeId)} />
       <ConfirmDialog open={resetScores} onClose={() => setResetScores(false)} title="Punkte zurücksetzen?" danger confirmLabel="Zurücksetzen" onConfirm={st.resetScores} />
-      <ConfirmDialog open={endOpen} onClose={() => setEndOpen(false)} title="Runde beenden?" text="Es folgt die Siegerehrung. Der Abend wird mit Ergebnissen, Timeline und Fotos dauerhaft gespeichert." confirmLabel="Beenden" onConfirm={() => { st.updateSession({ ended: true }); stopHosting(); st.endSession(); nav('/ende'); }} />
+      <ConfirmDialog open={endOpen} onClose={() => setEndOpen(false)} title="Runde beenden?" text="Es folgt die Siegerehrung. Der Abend wird mit Ergebnissen, Ablauf und Fotos dauerhaft gespeichert." confirmLabel="Beenden" onConfirm={() => { st.updateSession({ ended: true }); stopHosting(); st.endSession(); nav('/ende'); }} />
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function Ranking({ gameId, stateKey, players }: GameProps) {
       )}
       {set_ && s.phase === 'sort' && (
         <div className="space-y-4">
-          <BigCard tag="Ranking">{set_.title}</BigCard>
+          <BigCard tag="Rangfolge">{set_.title}</BigCard>
           <p className="text-center text-muted">Tippe die Begriffe in der richtigen Reihenfolge an. Die Gruppe darf beraten!</p>
           <div className="grid gap-2">
             {s.shuffled.map((n) => {
@@ -45,7 +45,7 @@ export function Ranking({ gameId, stateKey, players }: GameProps) {
           <Button block size="lg" disabled={s.order.length !== s.shuffled.length} onClick={() => {
             const correct = s.order.filter((n, i) => truth[i] === n).length;
             addScore(active.id, correct);
-            logHistory(gameId, `Ranking: ${active.name} – ${correct}/${truth.length} richtig`);
+            logHistory(gameId, `Rangfolge: ${active.name} – ${correct}/${truth.length} richtig`);
             playSound(correct >= truth.length - 1 ? 'success' : 'fail');
             set({ ...s, phase: 'result', correct });
           }}>Auflösen</Button>

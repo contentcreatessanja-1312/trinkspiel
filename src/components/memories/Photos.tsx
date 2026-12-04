@@ -35,7 +35,7 @@ export function PhotoThumb({ meta, onOpen, className }: { meta: PhotoMeta; onOpe
   );
 }
 
-/** Großansicht: Foto, Challenge, Personen (änderbar), Download und Löschen. */
+/** Großansicht: Foto, Aufgabe, Personen (änderbar), Download und Löschen. */
 export function PhotoLightbox({ meta, onClose }: { meta: PhotoMeta | null; onClose: () => void }) {
   const url = usePhotoUrl(meta?.id ?? null, 'full');
   const profiles = useProfiles((s) => s.profiles);

@@ -30,7 +30,7 @@ export function MusicForm({ list, defaultName, askName, onSubmit }: { list: Musi
       <div><Label>Interpret *</Label><Input value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="z. B. Helene Fischer" maxLength={120} /></div>
       {askName && <div><Label>Dein Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Wer wünscht sich das?" maxLength={24} /></div>}
       <div><Label hint="optional">Nachricht</Label><TextArea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="z. B. Für die Tanzfläche!" maxLength={140} className="min-h-16" /></div>
-      <div><Label hint="optional – Spotify, YouTube, Apple Music …">Link zum Song</Label><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" inputMode="url" maxLength={300} /></div>
+      <div><Label hint="optional – Spotify, YouTube, Apple Music …">Link zum Lied</Label><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" inputMode="url" maxLength={300} /></div>
       {error && <p className="text-rose-300 text-sm font-semibold" role="alert">{error}</p>}
       <Button type="submit" size="lg" block disabled={busy}>Musikwunsch absenden</Button>
     </form>

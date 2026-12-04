@@ -8,7 +8,7 @@ const ENERGY = ['😴', '🥱', '😪', '😌', '😐', '🙂', '😊', '😃', 
 const ITEMS: Array<{ key: keyof MoodValues; title: string; hint: string; faces: string[]; color: string }> = [
   { key: 'wellbeing', title: 'Allgemeines Wohlbefinden', hint: 'Wie geht es dir gerade insgesamt?', faces: FACES, color: '#22c55e' },
   { key: 'comfort', title: 'Stört mich etwas?', hint: 'Wie angenehm ist die aktuelle Situation für dich? (10 = alles bestens)', faces: FACES, color: '#f97316' },
-  { key: 'energy', title: 'Wie fit fühlst du dich noch?', hint: 'Ganz ehrlich – Pausen und Wasser sind völlig okay. (10 = topfit)', faces: ENERGY, color: '#3b82f6' },
+  { key: 'energy', title: 'Wie fit fühlst du dich noch?', hint: 'Ganz ehrlich – Pausen und Wasser sind völlig in Ordnung. (10 = topfit)', faces: ENERGY, color: '#3b82f6' },
 ];
 
 export function MoodForm({ onSubmit, busy }: { onSubmit: (v: MoodValues) => void; busy?: boolean }) {

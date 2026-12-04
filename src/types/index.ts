@@ -54,14 +54,14 @@ export interface Session {
   groupId?: ID;
   /** Chronik des Abends */
   timeline?: TimelineEvent[];
-  /** Bereits genutzte Überraschungen/Foto-Challenges (keine Wiederholung) */
+  /** Bereits genutzte Überraschungen/Foto-Aufgaben (keine Wiederholung) */
   usedEvents?: string[];
 }
 
 // ---------- Profile, Spieleabende, Erinnerungen ----------
 
 export interface ProfileSettings {
-  /** Nie für Personen-Foto-Challenges auswählen */
+  /** Nie für Personen-Foto-Aufgaben auswählen */
   photoOptOut: boolean;
   /** Für mich keine Trink-Hinweise anzeigen */
   noDrinkHints: boolean;

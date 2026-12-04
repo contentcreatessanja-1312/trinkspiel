@@ -92,7 +92,7 @@ export default function EveningDetail() {
 
       {evening.timeline.length > 0 && (
         <>
-          <SectionTitle>Timeline</SectionTitle>
+          <SectionTitle>Ablauf des Abends</SectionTitle>
           <Card className="mb-6">
             <ol className="relative border-l border-line ml-2">
               {evening.timeline.map((t) => {
@@ -125,7 +125,7 @@ export default function EveningDetail() {
         title="Spieleabend löschen?"
         text={
           <div>
-            <p className="mb-3">Ergebnisse und Timeline werden entfernt. Profile und Statistiken anderer Abende bleiben erhalten.</p>
+            <p className="mb-3">Ergebnisse und Ablauf werden entfernt. Profile und Statistiken anderer Abende bleiben erhalten.</p>
             {photos.length > 0 && <Toggle checked={withPhotos} onChange={setWithPhotos} label={`Auch die ${photos.length} Fotos löschen`} />}
           </div>
         }

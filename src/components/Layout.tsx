@@ -15,7 +15,7 @@ export function Layout() {
   const showFab = !loc.pathname.startsWith('/musik');
   const hasSession = useSession((s) => !!s.session);
   const tabs = [
-    { to: '/', label: 'Start', icon: Home, active: loc.pathname === '/' },
+    { to: '/', label: 'Startseite', icon: Home, active: loc.pathname === '/' },
     { to: '/spiele', label: 'Spiele', icon: Gamepad2, active: loc.pathname.startsWith('/spiele') },
     { to: hasSession ? '/runde' : '/abende', label: 'Abend', icon: CalendarDays, active: /^\/(runde|abende|neu|ende)/.test(loc.pathname) },
     { to: '/erinnerungen', label: 'Erinnerungen', icon: Camera, active: loc.pathname.startsWith('/erinnerungen') },

@@ -20,7 +20,7 @@ export interface SettingsState {
   musicNotifications: boolean;
   drinkMode: DrinkMode;
   hideSensitive: boolean;
-  /** Zufällige Foto-Challenges während eines Abends */
+  /** Zufällige Foto-Aufgaben während eines Abends */
   photoChallenges: boolean;
   photoIntervalMin: number;
   /** Überraschungsmodus (optional) */

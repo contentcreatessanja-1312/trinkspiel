@@ -56,7 +56,7 @@ export default function Join() {
         <Smartphone className="mx-auto mb-3 text-neon-cyan" size={44} />
         {!onlineConfigured() && (
           <p className="text-xs rounded-xl bg-amber-950/50 text-amber-100 p-3 mb-4">
-            <b>Demo-Modus:</b> Ohne eingerichteten Online-Server kannst du nur Runden beitreten, die in einem anderen Tab dieses Browsers laufen.
+            <b>Probemodus:</b> Ohne eingerichteten Verbindungsserver kannst du nur Runden beitreten, die in einem anderen Fenster dieses Browsers laufen.
           </p>
         )}
         <form className="grid gap-4" onSubmit={submit}>

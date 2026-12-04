@@ -27,7 +27,7 @@ export default function Music() {
 
   return (
     <div>
-      <PageHeader title={<span className="flex items-center gap-2"><Music2 className="text-[#c084fc]" /> Musikwünsche</span>} sub="Wünscht euch Songs, liked die Wünsche der anderen. Die beliebtesten werden hervorgehoben." />
+      <PageHeader title={<span className="flex items-center gap-2"><Music2 className="text-[#c084fc]" /> Musikwünsche</span>} sub="Wünscht euch Lieder und markiert die Wünsche der anderen mit „Gefällt mir“. Die beliebtesten werden hervorgehoben." />
       <Button size="lg" block icon={<Music2 size={20} />} onClick={() => setParams({ neu: '1' })}>Neuen Musikwunsch einreichen</Button>
 
       {session && (

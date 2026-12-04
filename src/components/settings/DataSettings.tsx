@@ -29,13 +29,17 @@ export function GroupSettings() {
           const isLocked = !!g.pinHash && !unlocked.includes(g.id);
           const count = evenings.filter((e) => e.groupId === g.id).length;
           return (
-            <div key={g.id} className="flex items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2">
-              {g.pinHash ? <Lock size={16} className="text-amber-300 shrink-0" /> : <Unlock size={16} className="text-muted shrink-0" />}
-              <input defaultValue={g.name} onBlur={(e) => rename(g.id, e.target.value)} className="flex-1 min-w-0 bg-transparent font-semibold outline-none" aria-label="Gruppenname" disabled={isLocked} />
-              <span className="text-xs text-muted shrink-0">{count} Abende</span>
-              {!isLocked && <button className="text-sm text-[#c4b5fd] font-semibold shrink-0" onClick={() => { setPinFor(g.id); setPinValue(''); }}>{g.pinHash ? 'PIN ändern' : 'PIN setzen'}</button>}
-              {g.pinHash && !isLocked && <button className="text-sm text-muted shrink-0" onClick={() => lock(g.id)}>Sperren</button>}
-              {!isLocked && count === 0 && <button className="text-muted hover:text-rose-300" aria-label="Gruppe entfernen" onClick={() => setDel(g.id)}><Trash2 size={16} /></button>}
+            <div key={g.id} className="rounded-2xl bg-surface-2 px-3 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {g.pinHash ? <Lock size={16} className="text-amber-300 shrink-0" /> : <Unlock size={16} className="text-muted shrink-0" />}
+                <input defaultValue={g.name} onBlur={(e) => rename(g.id, e.target.value)} className="flex-1 min-w-0 bg-transparent font-semibold outline-none" aria-label="Gruppenname" disabled={isLocked} />
+                {!isLocked && count === 0 && <button className="text-muted hover:text-rose-300 shrink-0" aria-label="Gruppe entfernen" onClick={() => setDel(g.id)}><Trash2 size={16} /></button>}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 pl-6 text-sm">
+                <span className="text-xs text-muted">{count} {count === 1 ? 'Abend' : 'Abende'}{isLocked ? ' · gesperrt' : ''}</span>
+                {!isLocked && <button className="text-[#c4b5fd] font-semibold" onClick={() => { setPinFor(g.id); setPinValue(''); }}>{g.pinHash ? 'PIN ändern' : 'PIN setzen'}</button>}
+                {g.pinHash && !isLocked && <button className="text-muted" onClick={() => lock(g.id)}>Sperren</button>}
+              </div>
             </div>
           );
         })}

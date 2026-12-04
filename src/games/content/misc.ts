@@ -85,5 +85,5 @@ export const SLF_DEFAULT = ['Stadt', 'Land', 'Fluss', 'Tier', 'Beruf', 'Name'];
 export const SLF_EXTREME = [
   'Prominente', 'Alkoholmarken', 'Beleidigungen (jugendfrei)', 'Ausreden', 'Dinge im Schlafzimmer', 'Filme', 'Serien', 'Berufe', 'Länder',
   'Tiere', 'Peinliche Situationen', 'Dinge, die man nicht sagen sollte', 'Gründe für Schluss machen', 'Partyspiele', 'Dinge im Kühlschrank',
-  'Songs', 'Superkräfte', 'Marken', 'Körperteile', 'Spitznamen',
+  'Lieder', 'Superkräfte', 'Marken', 'Körperteile', 'Spitznamen',
 ];

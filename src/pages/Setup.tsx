@@ -146,7 +146,7 @@ export default function Setup() {
           <div className="grid grid-cols-2 gap-3">
             {([
               { v: 'shared', icon: Users, t: 'Gemeinschaftsgerät', s: 'Alle zusammen an einem Gerät' },
-              { v: 'multi', icon: Smartphone, t: 'Mehrere Smartphones', s: 'Jeder mit eigenem Gerät' },
+              { v: 'multi', icon: Smartphone, t: 'Mehrere Handys', s: 'Jeder mit eigenem Gerät' },
             ] as const).map((o) => (
               <button key={o.v} onClick={() => setMode(o.v)} className={cn('rounded-2xl border p-4 text-center transition', mode === o.v ? 'border-[#60a5fa] bg-[#1e3a8a]/40 glow-cyan' : 'border-line bg-surface-2')}>
                 <o.icon className="mx-auto mb-2" size={30} />
@@ -158,8 +158,8 @@ export default function Setup() {
           {mode === 'multi' && (
             <p className={cn('text-xs mt-3 rounded-xl p-3', onlineConfigured() ? 'bg-emerald-950/50 text-emerald-100' : 'bg-amber-950/50 text-amber-100')}>
               {onlineConfigured()
-                ? 'Online-Modus aktiv: Mitspieler treten per Code oder QR-Code mit ihren Handys bei.'
-                : 'Demo-Modus: Ohne Online-Server funktioniert der Beitritt nur in weiteren Tabs dieses Browsers (zum Ausprobieren). Für echte Handys muss Supabase eingerichtet werden – siehe README.'}
+                ? 'Verbindung über das Internet aktiv: Mitspieler treten per Code oder QR-Code mit ihren Handys bei.'
+                : 'Probemodus: Ohne Verbindungsserver funktioniert der Beitritt nur in weiteren Fenstern dieses Browsers (zum Ausprobieren). Für echte Handys muss Supabase eingerichtet werden – siehe README.'}
             </p>
           )}
         </Card>

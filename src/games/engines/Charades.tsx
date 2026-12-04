@@ -172,7 +172,7 @@ export function Charades({ gameId, stateKey, players, config }: GameProps & { co
           {s.skipped.length > 0 && <p className="text-sm text-muted mb-4"><b>↷ Übersprungen:</b> {s.skipped.join(', ')}</p>}
           {scoring && (
             <>
-              <p className="font-semibold mb-2">Wer hat am meisten mitgeraten? (+1 Bonus)</p>
+              <p className="font-semibold mb-2">Wer hat am meisten mitgeraten? (+1 Zusatzpunkt)</p>
               <PlayerPicker players={players.filter((p) => p.id !== performer.id)} selected={guessers} onChange={setGuessers} />
             </>
           )}

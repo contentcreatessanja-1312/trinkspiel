@@ -78,7 +78,7 @@ export const SURPRISE_TEMPLATES: SurpriseTemplate[] = [
   { id: 'sd-pantomime', type: 'duell', people: 2, title: 'Pantomime-Duell', text: '{A} und {B} stellen gleichzeitig dasselbe Tier dar (die Gruppe flüstert es ihnen zu). Die Gruppe kürt den Sieger.' },
   // Aktionen
   { id: 'sa-platztausch', type: 'aktion', people: 0, title: 'Platztausch', text: 'Alle tauschen die Plätze – niemand darf neben derselben Person sitzen wie vorher.', calm: true },
-  { id: 'sa-dj', type: 'aktion', people: 1, title: 'DJ-Pult', text: '{A} darf den nächsten Song auswählen. Ab in die Musikwünsche damit!' },
+  { id: 'sa-dj', type: 'aktion', people: 1, title: 'DJ-Pult', text: '{A} darf das nächste Lied auswählen. Ab in die Musikwünsche damit!' },
   { id: 'sa-pause', type: 'aktion', people: 0, title: 'Snack- & Wasserpause', text: '5 Minuten Pause: Snacks holen, Wasser trinken, frische Luft schnappen.', calm: true },
   { id: 'sa-tanz', type: 'aktion', people: 0, title: 'Tanz-Freeze', text: 'Musik an! Alle, die mögen, tanzen. Stoppt die Musik, friert alle ein.', seconds: 60 },
   { id: 'sa-sprache', type: 'aktion', people: 0, title: 'Neue Regel', text: 'Bis zur nächsten Überraschung darf niemand das Wort „ja“ sagen. Wer es tut, muss kurz applaudieren.' },
@@ -91,5 +91,5 @@ export const SURPRISE_TYPE_LABEL: Record<SurpriseType, string> = {
   kreativ: '🎨 Kreativaufgabe',
   duell: '⚔️ Duell',
   aktion: '✨ Gruppenaktion',
-  foto: '📸 Foto-Challenge',
+  foto: '📸 Foto-Aufgabe',
 };

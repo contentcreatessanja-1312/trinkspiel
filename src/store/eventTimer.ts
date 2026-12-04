@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { safeStorage } from '@/lib/storage';
 
-/** Zeitpunkte der letzten Foto-Challenge/Überraschung – verhindert ständige Unterbrechungen. */
+/** Zeitpunkte der letzten Foto-Aufgabe/Überraschung – verhindert ständige Unterbrechungen. */
 interface EventTimerState {
   sessionId: string | null;
   lastPhotoAt: number;

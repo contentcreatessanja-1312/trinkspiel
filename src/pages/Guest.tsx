@@ -65,7 +65,7 @@ export default function Guest() {
       <Card className="text-center py-10 mt-10">
         <Loader2 className="mx-auto animate-spin mb-3" size={36} />
         <p className="font-semibold">Verbinde mit Raum {room.code} …</p>
-        {slow && <p className="text-sm text-muted mt-2">Dauert ungewöhnlich lange. Ist der Code richtig und das Gerät des Gastgebers online{room.kind === 'local' ? ' (Demo: im selben Browser geöffnet)' : ''}?</p>}
+        {slow && <p className="text-sm text-muted mt-2">Dauert ungewöhnlich lange. Ist der Code richtig und das Gerät des Gastgebers online{room.kind === 'local' ? ' (Probemodus: im selben Browser geöffnet)' : ''}?</p>}
         <Button variant="ghost" className="mt-4" onClick={() => { leaveRoom(); nav('/beitreten'); }}>Abbrechen</Button>
       </Card>
     );
@@ -80,7 +80,7 @@ export default function Guest() {
       <header className="flex items-center gap-3 mb-4">
         {me && <Avatar name={me.name} color={me.color} avatar={me.avatar} size={40} />}
         <div className="flex-1 min-w-0">
-          <div className="text-xs text-muted">Raum {room.code} · {room.kind === 'local' ? 'Demo' : 'Online'}</div>
+          <div className="text-xs text-muted">Raum {room.code} · {room.kind === 'local' ? 'Probemodus' : 'über Internet'}</div>
           <div className="font-black truncate">{ps.groupName}</div>
         </div>
         <button className="h-10 px-3 rounded-xl bg-surface-2 border border-line text-sm flex items-center gap-1" onClick={() => { leaveRoom(); nav('/'); }}><LogOut size={16} /> Verlassen</button>

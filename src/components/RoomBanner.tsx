@@ -16,7 +16,7 @@ export function RoomBanner() {
         {status === 'connected' ? <Wifi size={16} className="text-emerald-400" /> : <WifiOff size={16} className="text-rose-400" />}
         <span className="font-semibold">Raum {code}</span>
         <span className="text-muted">· {remote} Handy{remote === 1 ? '' : 's'} verbunden</span>
-        {kind === 'local' && <span className="ml-auto rounded-full bg-amber-400/20 text-amber-200 px-2 py-0.5 font-semibold">Demo: nur dieser Browser</span>}
+        {kind === 'local' && <span className="ml-auto rounded-full bg-amber-400/20 text-amber-200 px-2 py-0.5 font-semibold">Probemodus: nur dieser Browser</span>}
         {status === 'error' && <span className="ml-auto text-rose-300">Verbindungsfehler</span>}
       </div>
     </Link>

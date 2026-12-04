@@ -80,7 +80,7 @@ export function PhotoCapture({ challenge, onDone }: { challenge?: CaptureChallen
     void hostRequest(reqId, {
       playerId: p.id,
       title: '📸 Darf dieses Erinnerungsfoto gespeichert werden?',
-      text: `${challenge ? `Foto-Challenge: „${challenge.title}“\n` : ''}Du bist auf einem Foto des Abends. Es wird nur im Album auf dem Gerät des Gastgebers gespeichert – nicht veröffentlicht. Du kannst jederzeit Nein sagen.`,
+      text: `${challenge ? `Foto-Aufgabe: „${challenge.title}“\n` : ''}Du bist auf einem Foto des Abends. Es wird nur im Album auf dem Gerät des Gastgebers gespeichert – nicht veröffentlicht. Du kannst jederzeit Nein sagen.`,
       kind: 'choice',
       options: [{ id: 'ja', label: '✅ Ja, einverstanden' }, { id: 'nein', label: '🚫 Nein, bitte nicht speichern' }],
       confirmLabel: 'Antwort senden',
@@ -125,7 +125,7 @@ export function PhotoCapture({ challenge, onDone }: { challenge?: CaptureChallen
 
       {challenge && (
         <div className="rounded-2xl bg-surface-2 border border-line p-3 mb-4">
-          <div className="text-xs text-muted">Foto-Challenge</div>
+          <div className="text-xs text-muted">Foto-Aufgabe</div>
           <div className="font-bold">{challenge.title}</div>
           <p className="text-sm text-muted">{challenge.text}</p>
         </div>
@@ -192,7 +192,7 @@ export function PhotoCapture({ challenge, onDone }: { challenge?: CaptureChallen
 
           {refused.length > 0 ? (
             <div className="rounded-2xl bg-rose-950/50 text-rose-100 p-3 mb-3 text-sm">
-              {refused.join(', ')} {refused.length > 1 ? 'möchten' : 'möchte'} nicht auf diesem Foto gespeichert werden. Das ist völlig okay – das Foto wird verworfen.
+              {refused.join(', ')} {refused.length > 1 ? 'möchten' : 'möchte'} nicht auf diesem Foto gespeichert werden. Das ist völlig in Ordnung – das Foto wird verworfen.
               <Button block variant="secondary" className="mt-3" icon={<Trash2 size={16} />} onClick={discard}>Foto verwerfen</Button>
             </div>
           ) : (

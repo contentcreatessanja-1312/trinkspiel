@@ -165,6 +165,7 @@ export function decodeRecovery(code: string): { id: string; secret: string; name
 export function profileLabel(p: Profile, all: Profile[]): string {
   const same = all.filter((x) => x.name.trim().toLowerCase() === p.name.trim().toLowerCase());
   if (same.length < 2) return p.name;
-  const d = new Date(p.createdAt);
-  return `${p.name} · ${p.avatar && !p.avatar.startsWith('data:') ? p.avatar + ' ' : ''}seit ${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(2)}`;
+  // Gleiche Namen: Emoji + kurzes, eindeutiges Kennzeichen aus der Profil-ID
+  const emoji = p.avatar && !p.avatar.startsWith('data:') ? ` ${p.avatar}` : '';
+  return `${p.name}${emoji} · #${p.id.slice(-4).toUpperCase()}`;
 }

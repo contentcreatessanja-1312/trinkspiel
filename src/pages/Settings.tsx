@@ -34,13 +34,13 @@ export default function Settings() {
           <span className="text-muted">Deutsch</span>
         </div>
         <Toggle checked={s.sound} onChange={(v) => s.set({ sound: v })} label="Ton aktivieren" />
-        <Toggle checked={s.gameSounds} onChange={(v) => { s.set({ gameSounds: v }); if (v) setTimeout(() => playSound('success'), 50); }} label="Spielsounds" hint="Countdown-Ticks, Erfolgs- und Alarmtöne" />
+        <Toggle checked={s.gameSounds} onChange={(v) => { s.set({ gameSounds: v }); if (v) setTimeout(() => playSound('success'), 50); }} label="Spieltöne" hint="Ticken beim Herunterzählen, Erfolgs- und Alarmtöne" />
         <Toggle checked={s.animations} onChange={(v) => s.set({ animations: v })} label="Animationen" />
       </Card>
 
       <SectionTitle>Spiel</SectionTitle>
       <Card className="divide-y divide-line">
-        <Row label="Countdown-Länge" hint="3-2-1 vor Zügen (0 = aus)"><Stepper value={s.countdownSec} min={0} max={10} suffix=" s" onChange={(v) => s.set({ countdownSec: v })} /></Row>
+        <Row label="Herunterzählen" hint="3-2-1 vor Zügen (0 = aus)"><Stepper value={s.countdownSec} min={0} max={10} suffix=" s" onChange={(v) => s.set({ countdownSec: v })} /></Row>
         <Row label="Standard-Spielzeit pro Zug"><Stepper value={s.defaultTurnSec} min={15} max={300} step={15} suffix=" s" onChange={(v) => s.set({ defaultTurnSec: v })} /></Row>
         <Row label="Standard-Spieleranzahl"><Stepper value={s.defaultPlayers} min={2} max={20} onChange={(v) => s.set({ defaultPlayers: v })} /></Row>
         <Toggle checked={s.scoringDefault} onChange={(v) => s.set({ scoringDefault: v })} label="Punktewertung standardmäßig an" />
@@ -55,13 +55,13 @@ export default function Settings() {
           <div className="text-xs text-muted mb-2">Immer freiwillig – niemand wird zum Trinken aufgefordert. Bei Unwohlsein im Stimmungscheck werden Hinweise automatisch pausiert.</div>
           <Segmented<DrinkMode> value={s.drinkMode} onChange={(v) => s.set({ drinkMode: v })} options={[{ value: 'aus', label: 'Aus' }, { value: 'alkoholfrei', label: 'Alkoholfrei' }, { value: 'optional', label: 'Optional' }]} />
         </div>
-        <Toggle checked={s.moodChecks} onChange={(v) => s.set({ moodChecks: v })} label="Stimmungsabfragen" hint="Freiwilliger, anonymer Check während einer Runde" />
+        <Toggle checked={s.moodChecks} onChange={(v) => s.set({ moodChecks: v })} label="Stimmungsabfragen" hint="Freiwillige, anonyme Abfrage während einer Runde" />
         {s.moodChecks && <Row label="Abfrageintervall"><Stepper value={s.moodIntervalMin} min={15} max={180} step={15} suffix=" Min" onChange={(v) => s.set({ moodIntervalMin: v })} /></Row>}
       </Card>
 
-      <SectionTitle>Foto-Challenges & Überraschungen</SectionTitle>
+      <SectionTitle>Foto-Aufgaben & Überraschungen</SectionTitle>
       <Card className="divide-y divide-line">
-        <Toggle checked={s.photoChallenges} onChange={(v) => s.set({ photoChallenges: v })} label="Foto-Challenges vorschlagen" hint="Dezent, freiwillig, jederzeit überspringbar. Pausiert automatisch, wenn sich jemand nicht wohlfühlt." />
+        <Toggle checked={s.photoChallenges} onChange={(v) => s.set({ photoChallenges: v })} label="Foto-Aufgaben vorschlagen" hint="Dezent, freiwillig, jederzeit überspringbar. Pausiert automatisch, wenn sich jemand nicht wohlfühlt." />
         {s.photoChallenges && <Row label="Höchstens alle"><Stepper value={s.photoIntervalMin} min={15} max={180} step={5} suffix=" Min" onChange={(v) => s.set({ photoIntervalMin: v })} /></Row>}
         <Toggle checked={s.surpriseMode} onChange={(v) => s.set({ surpriseMode: v })} label="Überraschungsmodus" hint="Spontane Mini-Spiele, Duelle, Blitz-Quiz, Gruppenaktionen – ohne Wiederholungen." />
         {s.surpriseMode && <Row label="Höchstens alle"><Stepper value={s.surpriseIntervalMin} min={10} max={120} step={5} suffix=" Min" onChange={(v) => s.set({ surpriseIntervalMin: v })} /></Row>}
@@ -93,7 +93,7 @@ export default function Settings() {
       <SectionTitle>System</SectionTitle>
       <Card className="text-sm grid gap-2">
         <p>Speicherung: {storageIsPersistent ? <b className="text-emerald-300">dauerhaft auf diesem Gerät</b> : <b className="text-amber-200">nur bis zum Schließen (Speicher blockiert)</b>}</p>
-        <p>Mehrgeräte-Modus: {onlineConfigured() ? <b className="text-emerald-300">Online (Supabase)</b> : <b className="text-amber-200">Demo – nur Tabs in diesem Browser</b>}</p>
+        <p>Mehrgeräte-Modus: {onlineConfigured() ? <b className="text-emerald-300">Über das Internet (Supabase)</b> : <b className="text-amber-200">Probemodus – nur Fenster in diesem Browser</b>}</p>
         <div className="flex flex-wrap gap-2 mt-2">
           <Button variant="secondary" size="sm" onClick={() => setReset(true)}>Einstellungen zurücksetzen</Button>
 

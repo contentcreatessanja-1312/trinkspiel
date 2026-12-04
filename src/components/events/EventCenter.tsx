@@ -86,7 +86,7 @@ function finish(used: string[], timeline?: { type: 'challenge' | 'surprise'; tex
   publish(null);
 }
 
-/** Modal für die aktuelle Foto-Challenge bzw. Überraschung (Gastgeber/Gemeinschaftsgerät). */
+/** Modal für die aktuelle Foto-Aufgabe bzw. Überraschung (Gastgeber/Gemeinschaftsgerät). */
 export function EventModal() {
   const current = useEventUi((s) => s.current);
   const players = useSession((s) => s.session?.players);
@@ -117,7 +117,7 @@ export function EventModal() {
   const ids = current.kind === 'foto' ? current.challenge.playerIds : current.surprise.playerIds;
   const involved = players.filter((p) => ids.includes(p.id));
   const used = current.kind === 'foto' ? [current.usedId] : [current.surprise.usedId, 'type:' + current.surprise.type];
-  const label = current.kind === 'foto' ? '📸 Foto-Challenge' : SURPRISE_TYPE_LABEL[current.surprise.type];
+  const label = current.kind === 'foto' ? '📸 Foto-Aufgabe' : SURPRISE_TYPE_LABEL[current.surprise.type];
 
   const skip = () => finish(used);
   const another = () => (current.kind === 'foto' ? (useSession.getState().markUsed(current.usedId), triggerPhotoChallenge()) : (finish(used), triggerSurprise()));
@@ -127,7 +127,7 @@ export function EventModal() {
       {stage === 'capture' ? (
         <PhotoCapture
           challenge={{ title, text, kind: current.kind === 'foto' ? current.challenge.kind : 'kreativ', playerIds: ids }}
-          onDone={(meta) => finish(used, meta ? undefined : { type: 'challenge', text: `📸 Foto-Challenge „${title}“ – Foto wurde nicht gespeichert` })}
+          onDone={(meta) => finish(used, meta ? undefined : { type: 'challenge', text: `📸 Foto-Aufgabe „${title}“ – Foto wurde nicht gespeichert` })}
         />
       ) : (
         <div>
@@ -156,7 +156,7 @@ export function EventModal() {
           {current.kind === 'surprise' && current.surprise.seconds && (
             <div className="text-center mb-4">
               {left === null ? (
-                <Button variant="secondary" onClick={() => setLeft(current.surprise.seconds!)}>⏱️ Timer starten ({current.surprise.seconds} Sek.)</Button>
+                <Button variant="secondary" onClick={() => setLeft(current.surprise.seconds!)}>⏱️ Stoppuhr starten ({current.surprise.seconds} Sek.)</Button>
               ) : (
                 <div className="text-5xl font-black tabular-nums">{left > 0 ? left : 'Zeit!'}</div>
               )}
@@ -176,14 +176,14 @@ export function EventModal() {
               <Button variant="ghost" icon={<SkipForward size={16} />} onClick={skip}>Überspringen</Button>
             </div>
           </div>
-          <p className="text-xs text-muted text-center mt-3">Alles freiwillig – überspringen ist jederzeit okay.</p>
+          <p className="text-xs text-muted text-center mt-3">Alles freiwillig – überspringen ist jederzeit in Ordnung.</p>
         </div>
       )}
     </Modal>
   );
 }
 
-/** Schlägt in einstellbaren Abständen Foto-Challenges bzw. Überraschungen vor – dezent, nie während eines anderen Hinweises. */
+/** Schlägt in einstellbaren Abständen Foto-Aufgaben bzw. Überraschungen vor – dezent, nie während eines anderen Hinweises. */
 export function EventPrompter() {
   const s = useSettings();
   const session = useSession((x) => x.session);
@@ -209,7 +209,7 @@ export function EventPrompter() {
   const moodDue = s.moodChecks && now - mood.lastPromptAt > s.moodIntervalMin * 60000 && now > mood.snoozedUntil;
   if (moodDue) return null;
 
-  // Bei gedrückter Stimmung keine Foto-Challenges, nur ruhige Überraschungen
+  // Bei gedrückter Stimmung keine Foto-Aufgaben, nur ruhige Überraschungen
   const photoDue = s.photoChallenges && !drinkBlocked && now - timer.lastPhotoAt > s.photoIntervalMin * 60000;
   const surpriseDue = s.surpriseMode && now - timer.lastSurpriseAt > s.surpriseIntervalMin * 60000;
   if (!photoDue && !surpriseDue) return null;
@@ -221,7 +221,7 @@ export function EventPrompter() {
         {kind === 'foto' ? <Camera className="text-neon-pink shrink-0" /> : <Sparkles className="text-amber-300 shrink-0" />}
         <div className="flex-1">
           <p className="font-bold">{kind === 'foto' ? 'Foto-Moment! 📸' : 'Überraschung! ✨'}</p>
-          <p className="text-sm text-muted">{kind === 'foto' ? 'Lust auf eine kleine Foto-Challenge für eure Erinnerungen?' : 'Die App hat sich etwas für euch ausgedacht.'}</p>
+          <p className="text-sm text-muted">{kind === 'foto' ? 'Lust auf eine kleine Foto-Aufgabe für eure Erinnerungen?' : 'Die App hat sich etwas für euch ausgedacht.'}</p>
           <div className="flex gap-2 mt-3">
             <button className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] font-semibold text-sm" onClick={() => { vibrate(60); if (kind === 'foto') triggerPhotoChallenge(); else triggerSurprise(); }}>Zeigen</button>
             <button className="h-10 px-4 rounded-xl bg-surface-2 border border-line font-semibold text-sm" onClick={() => timer.snooze(10)}>In 10 Min.</button>

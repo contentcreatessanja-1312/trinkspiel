@@ -43,7 +43,7 @@ interface RoomState {
   // Gastgeber
   responses: Record<string, Record<string, PromptResponse>>;
   screen: PublicScreen | null;
-  /** Aktuelle Foto-Challenge/Überraschung für alle Geräte */
+  /** Aktuelle Foto-Aufgabe/Überraschung für alle Geräte */
   event: PublicEvent | null;
   // Gast
   guestId: string | null;
@@ -341,7 +341,7 @@ export function stopHosting(final = true): void {
   useRoom.setState({ role: 'none', status: 'idle', code: null, responses: {}, screen: null, event: null });
 }
 
-/** Zeigt allen Geräten eine Foto-Challenge/Überraschung (oder blendet sie aus). */
+/** Zeigt allen Geräten eine Foto-Aufgabe/Überraschung (oder blendet sie aus). */
 export function setRoomEvent(event: PublicEvent | null): void {
   useRoom.setState({ event });
   scheduleBroadcast();
@@ -401,7 +401,7 @@ export function hostKick(playerId: string): void {
 // ================= GAST =================
 
 // Pro Browser-Tab (sessionStorage): Reload behält die Identität,
-// mehrere Tabs im selben Browser (Demo-Modus) sind getrennte Personen.
+// mehrere Tabs im selben Browser (Probemodus) sind getrennte Personen.
 const memIds = new Map<string, string>();
 function guestIdFor(code: string): string {
   const k = 'pz-guest-' + code;

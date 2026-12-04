@@ -35,8 +35,8 @@ export const WWE: Array<{ t: string; c: WweCat }> = [
     'Wer würde eher „Du auch!“ sagen, wenn der Kellner „Guten Appetit“ sagt?',
     'Wer würde eher im Kino laut einschlafen und schnarchen?',
     'Wer würde eher mit offenem Hosenstall eine Präsentation halten?',
-    'Wer würde eher die Ex aus Versehen auf Instagram liken?',
-    'Wer würde eher einen Song komplett falsch mitsingen – und zwar laut?',
+    'Wer würde eher die Ex aus Versehen auf Instagram mit „Gefällt mir“ markieren?',
+    'Wer würde eher ein Lied komplett falsch mitsingen – und zwar laut?',
     'Wer würde eher in eine Glastür laufen?',
   ]),
   ...wwe('Frech', [
@@ -184,7 +184,7 @@ export const DARES: TdItem[] = [
     'Singe den Refrain deines Lieblingssongs.',
   ]),
   ...td(2, [
-    'Lass die Gruppe deinen nächsten Status / deine Story formulieren (du darfst ablehnen).',
+    'Lass die Gruppe deinen nächsten Status formulieren (du darfst ablehnen).',
     'Schicke einer Person aus deinen Kontakten ein ehrliches Kompliment.',
     'Lass dir von der Person rechts eine neue Frisur machen.',
     'Mach einen Werbespot für das Getränk in deiner Hand.',
@@ -307,7 +307,7 @@ export const CHAOS = [
   '😶 Schweigeminute: 30 Sekunden darf niemand reden. Wer redet, macht ein Kompliment an alle.',
   '🎭 Alle sprechen bis zum nächsten Ereignis mit einem Akzent.',
   '💧 Wasserpause! Alle trinken ein Glas Wasser.',
-  '🎵 {p} wählt den nächsten Song aus der Musikwunschliste.',
+  '🎵 {p} wählt das nächste Lied aus der Musikwunschliste.',
   '🫡 {p} wird ab jetzt nur noch mit „Eure Majestät“ angesprochen.',
   '🙃 Alle müssen bis zum nächsten Ereignis mit der falschen Hand essen/trinken.',
   '📸 Gruppenselfie! Die lustigste Grimasse gewinnt einen Punkt.',

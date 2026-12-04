@@ -118,7 +118,7 @@ export const TABOO: Array<{ w: string; f: string[] }> = [
   { w: 'Wecker', f: ['klingeln', 'aufstehen', 'Uhr', 'morgens', 'schlafen'] },
   { w: 'Regenschirm', f: ['Regen', 'nass', 'aufspannen', 'Wetter', 'Schirm'] },
   { w: 'Zahnbürste', f: ['Zähne', 'putzen', 'Zahnpasta', 'Bad', 'Borsten'] },
-  { w: 'Flughafen', f: ['Flugzeug', 'fliegen', 'Gate', 'Koffer', 'Check-in'] },
+  { w: 'Flughafen', f: ['Flugzeug', 'fliegen', 'Gate', 'Koffer', 'Abflug'] },
 ];
 
 export const EXPLAIN_WORDS = [

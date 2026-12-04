@@ -22,6 +22,7 @@ export default function Mood() {
   const setPaused = useSession((s) => s.setPaused);
   const addToPlaylist = useSession((s) => s.addToPlaylist);
   const goToGame = useSession((s) => s.goToGame);
+  const addTimeline = useSession((s) => s.addTimeline);
   const moodChecks = useSettings((s) => s.moodChecks);
   const interval = useSettings((s) => s.moodIntervalMin);
   const openCheck = mood.checks.find((c) => !c.closed);
@@ -42,6 +43,8 @@ export default function Mood() {
     const sum = summarize(openCheck.answers);
     mood.close(openCheck.id);
     setDrinkBlocked(sum.anyConcern);
+    // Nur der Hinweis, dass ein Check stattfand – keine Werte, keine Namen
+    if (session) addTimeline('mood', 'Stimmungscheck durchgeführt');
     setAnswering(false);
     setThanks(false);
     playSound('success');

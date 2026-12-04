@@ -56,11 +56,11 @@ export function MusicList({ wishes, myId, canManage, onLike, onStatus, onRemove 
                   ) : (
                     <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-bold', STATUS_STYLE[w.status])}>{MUSIC_STATUS_LABEL[w.status]}</span>
                   )}
-                  {w.link && <a href={w.link} target="_blank" rel="noopener noreferrer" className="text-xs text-[#93c5fd] inline-flex items-center gap-1"><ExternalLink size={13} /> Song öffnen</a>}
+                  {w.link && <a href={w.link} target="_blank" rel="noopener noreferrer" className="text-xs text-[#93c5fd] inline-flex items-center gap-1"><ExternalLink size={13} /> Lied öffnen</a>}
                   {canManage && onRemove && <button onClick={() => onRemove(w.id)} className="text-xs text-muted inline-flex items-center gap-1 hover:text-rose-300"><Trash2 size={13} /> Löschen</button>}
                 </div>
               </div>
-              <button onClick={() => onLike(w.id)} className={cn('shrink-0 self-start flex flex-col items-center rounded-xl px-2 py-1 transition', liked ? 'text-[#60a5fa]' : 'text-muted hover:text-ink')} aria-pressed={liked} aria-label={liked ? 'Like entfernen' : 'Liken'}>
+              <button onClick={() => onLike(w.id)} className={cn('shrink-0 self-start flex flex-col items-center rounded-xl px-2 py-1 transition', liked ? 'text-[#60a5fa]' : 'text-muted hover:text-ink')} aria-pressed={liked} aria-label={liked ? 'Gefällt mir nicht mehr' : 'Gefällt mir'}>
                 <ThumbsUp size={20} className={liked ? 'fill-current' : ''} />
                 <span className="text-sm font-bold tabular-nums">{w.likes.length}</span>
               </button>

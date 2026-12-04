@@ -67,7 +67,7 @@ export function validateWish(list: MusicWish[], w: NewWish): AddResult | null {
   if (w.title.length > 120 || w.artist.length > 120) return { ok: false, error: 'Titel oder Interpret ist zu lang.' };
   if (w.link && !isValidLink(w.link)) return { ok: false, error: 'Der Link muss mit https:// oder http:// beginnen.' };
   const dup = isDuplicate(list, w.title, w.artist);
-  if (dup) return { ok: false, error: 'Dieser Song steht schon auf der Liste – gib ihm stattdessen ein Like!', existing: dup };
+  if (dup) return { ok: false, error: 'Dieses Lied steht schon auf der Liste – markiere es stattdessen mit „Gefällt mir“!', existing: dup };
   return null;
 }
 

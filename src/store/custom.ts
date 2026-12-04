@@ -13,7 +13,7 @@ export const CUSTOM_KEYS = {
   charades: 'Pantomime/Erklären – Begriffe',
   imposter: 'Imposter – Geheimwörter',
   chaos: 'Party-Chaos – Ereignisse',
-  photo: 'Foto-Challenges (eigene)',
+  photo: 'Foto-Aufgaben (eigene)',
   surprise: 'Überraschungen – Gruppenaufgaben',
 } as const;
 export type CustomKey = keyof typeof CUSTOM_KEYS;

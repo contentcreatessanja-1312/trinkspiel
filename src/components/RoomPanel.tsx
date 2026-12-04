@@ -40,11 +40,11 @@ export function RoomPanel() {
 
   return (
     <Card className="text-center">
-      <h3 className="text-xl font-black mb-1">Mehrere Smartphones</h3>
+      <h3 className="text-xl font-black mb-1">Mehrere Handys</h3>
       <p className="text-sm text-muted mb-4">Mitspieler scannen den QR-Code oder geben den Code unter „Beitreten“ ein.</p>
       {room.kind === 'local' && (
         <p className="text-xs rounded-xl bg-amber-950/50 text-amber-100 p-3 mb-4 text-left">
-          <b>Demo-Modus:</b> Es ist kein Online-Server eingerichtet. Beitreten funktioniert nur in einem weiteren Tab/Fenster dieses Browsers (z. B. Link unten in neuem Tab öffnen). Für echte Handys siehe README → Supabase.
+          <b>Probemodus:</b> Es ist kein Verbindungsserver eingerichtet. Beitreten funktioniert nur in einem weiteren Fenster dieses Browsers (z. B. Link unten in neuem Fenster öffnen). Für echte Handys siehe README → Supabase.
         </p>
       )}
       {qr && <img src={qr} alt={`QR-Code zum Beitreten, Code ${code}`} className="mx-auto w-48 h-48 rounded-2xl bg-white p-2" />}
@@ -53,7 +53,7 @@ export function RoomPanel() {
       <div className="flex flex-wrap justify-center gap-2 mt-2">
         <Button size="sm" icon={<Copy size={16} />} onClick={() => copy(code)}>Code kopieren</Button>
         <Button size="sm" variant="secondary" icon={<Link2 size={16} />} onClick={() => copy(joinUrl(code))}>Link kopieren</Button>
-        {room.kind === 'local' && <Button size="sm" variant="secondary" onClick={() => window.open(joinUrl(code), '_blank')}>In neuem Tab testen</Button>}
+        {room.kind === 'local' && <Button size="sm" variant="secondary" onClick={() => window.open(joinUrl(code), '_blank')}>In neuem Fenster testen</Button>}
       </div>
       <div className="mt-4 text-sm">
         Status:{' '}
