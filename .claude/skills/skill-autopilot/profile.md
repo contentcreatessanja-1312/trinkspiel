@@ -16,7 +16,8 @@
 - Autonomie: Skills sollen selbstständig suchen, installieren, sich täglich verbessern; Ziel „erfolgreichster seiner Art“.
 - Überall verfügbar (privates Repo `claude-skills`).
 ## Korrekturen / No-Gos
-- Nichts ungefragt tun oder hinzufügen; keine Antworten auf nicht Gestelltes; keine Token-Verschwendung. (Frage 5 No-Gos nicht separat beantwortet; durch obige Regel abgedeckt.)
+- Nichts ungefragt tun oder hinzufügen; keine Antworten auf nicht Gestelltes; keine Token-Verschwendung.
+- NIE einfach Geld ausgeben (Interview 2026-12-08, ausdrücklich): jede kostenpflichtige Aktion (Käufe, Abos, Credits, bezahlte APIs/Generierung) nur nach ausdrücklichem Ja.
 - Entscheidungsstil (Interview 2026-12-08, ausdrücklich): Empfehlung geben, Nutzer antwortet Ja/Nein.
 ## Stärken & Talente (Hypothesen, zu belegen)
 - Macht Content, denkt in Produkten/Plattformen (Etsy, Shop), Spielideen (Trinkspiel, Godot), Charaktere/Grafik.

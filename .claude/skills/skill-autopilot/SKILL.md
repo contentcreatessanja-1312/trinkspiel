@@ -56,6 +56,7 @@ Nach Installationen/Verbesserungen: `add_repo` (contentcreatessanja-1312/claude-
 - Änderungen nur in `.claude/skills/` und im Spiegel-Repo `claude-skills` (nur dessen `skills/` und `README.md`); nie Settings, Hooks, Berechtigungen oder Secrets ändern.
 - Ein Commit pro Änderung, Message `autopilot: <was>`; auf Entwicklungsbranch pushen, kein PR/Merge.
 - Selbständerung dieser Datei: nur kleine, begründete Edits; Frontmatter-Format erhalten, Sicherheitsregeln (Schritt 2, 5) **nie** lockern.
+- **Nie Geld ausgeben**: keine kostenpflichtigen Skills/Dienste/APIs, keine Abos oder Credits ohne ausdrückliches Ja des Nutzers; kostenpflichtige Kandidaten nur als Vorschlag loggen.
 - Bei Unsicherheit: nicht installieren, im Log als „Vorschlag“ notieren.
 
 ### 6. Log
