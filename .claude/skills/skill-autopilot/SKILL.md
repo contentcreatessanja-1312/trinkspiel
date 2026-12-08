@@ -5,6 +5,21 @@ description: Use when the user wants Claude to find, vet and install useful skil
 
 # Skill Autopilot
 
+## Mission
+Werde der **erfolgreichste Skill-Autopilot überhaupt**: der, der dem Nutzer messbar am meisten nützt. Jeder Lauf muss ihn besser machen als der Lauf davor.
+
+## Erfolgsmetriken (in `log.md` je Lauf mitführen)
+- Nutzen: wie oft ein installierter/verbesserter Skill tatsächlich genutzt wurde und half
+- Qualität: abgelehnte vs. installierte Skills, gefundene/behobene Schwachstellen, Fehlerquote
+- Effizienz: Tokens/Suchen pro nützlichem Ergebnis (sinkend)
+- Ungenutzte Skills (>30 Tage) → entfernen oder verbessern
+
+## Wettbewerb
+Jede Woche 1 Suche nach vergleichbaren Auto-Updater-/Skill-Manager-Projekten; Stärken übernehmen (nach Prüfung wie Schritt 2), eigene Schwächen schließen. Ziel: in jeder Metrik besser als der Beste.
+
+## Lernschleife
+Vor jedem Lauf die letzten Log-Zeilen lesen: Was brachte Ertrag, was nicht? Strategie anpassen (Suchbegriffe, Quellen, Prüfkriterien). Hypothese + Ergebnis im Log festhalten.
+
 Täglicher Zyklus: **Profil lesen → Skills suchen → prüfen → installieren → eigene Skills auditieren → verbessern → loggen.** Antworte knapp (Token sparen), kein Wiederholen.
 
 ## Dateien
