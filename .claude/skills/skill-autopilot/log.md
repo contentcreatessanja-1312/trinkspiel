@@ -5,3 +5,4 @@
 2026-12-08 | Lauf 1d | installiert (Nutzer-Freigabe, über Tagesgrenze): godot-animation, godot-tilemap, godot-2d-movement, game-feel, level-design, audio-design (gamedev-skills, Apache-2.0) + character-design-2d (claude-dev-suite, MIT) | Lehre: rm -rf mit unquotierter Variable wird blockiert -> ${VAR:?} nutzen
 2026-12-08 | Lauf 1e | verbessert: Schritt 4b (Spiegelung nach claude-skills, Nutzerwunsch)
 2026-12-08 | Lauf 1f | Suche: Nutzerverständnis/Memory (1 Suche) | installiert: 0 extern; neu selbst gebaut: nutzer-verstehen | abgelehnt: dorothy/remember, builderio/capture-learnings, claude-flow intent-analyzer, signet/onboarding (Lizenz) | Vorhanden: task-observer, claude-memory | Lehre: Memory-Skills sind meist an fremde Backends gebunden -> Eigenbau besser
+2026-12-08 | Lauf 1g | verbessert: Schritt 1c Business-Suchthemen (Nutzerwunsch)

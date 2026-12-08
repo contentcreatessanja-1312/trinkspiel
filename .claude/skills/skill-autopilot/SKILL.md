@@ -35,6 +35,9 @@ Aus `profile.md` 2–3 Themen ableiten. Suche via `firecrawl_search` (`categorie
 ### 1b. Nutzer verstehen (jeder Lauf)
 Ziel: Claude versteht den Nutzer besser und setzt Wünsche treffsicherer um. 1) Suchthema „user preferences / memory / personalization / intent clarification“ fest einplanen (Skills zum Lernen von Vorlieben, Rückfragen-Disziplin, Memory). 2) `profile.md` pflegen: Abschnitte **Arbeitsstil**, **Vorlieben**, **Korrekturen/No-Gos**, **Stärken & Talente**, **Ziele**; nur belegte Beobachtungen (aus Sitzungen/Memory/Korrekturen), Datum dazu, keine Vermutungen. 3) Keine Zugangsdaten, Gesundheits-, Finanz- oder Dritt-Daten ins Profil. Das Profil bleibt privat (nie in Suchanfragen oder externe Dienste schreiben).
 
+### 1c. Business-Thema (jeder Lauf, 1 von max. 3 Suchen)
+Ziel des Nutzers: aus eigenen Ideen Einkommen aufbauen und zum Geschäftsmann werden. Suchthemen im Wechsel: Geschäftsideen validieren, Marktforschung/Wettbewerb, Preisgestaltung, Positionierung/Branding, Verkauf/Marketing, Finanzen/Steuern-Grundlagen (Deutschland), App-/Spiel-Monetarisierung, Lernpfade für Einsteiger. Nur kostenlose Skills (Regel „Nie Geld ausgeben“).
+
 ### 2. Prüfen (PFLICHT vor jeder Installation)
 Lies den **gesamten** Skill inkl. aller referenzierten Skripte (z.B. `scripts/*.py`); nicht gelesen = nicht installiert. Ablehnen bei:
 - Netzwerkzugriffe auf fremde Hosts, `curl|sh`, `eval`, Base64-Blobs, Obfuskation
