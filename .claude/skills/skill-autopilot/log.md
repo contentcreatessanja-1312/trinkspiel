@@ -3,3 +3,4 @@
 2026-12-08 | Lauf 1b | installiert: etsy-seo (Nutzer-Freigabe, Skript geprüft) | Hinweis: Repo-Lizenz ungeprüft
 2026-12-08 | Lauf 1c | Suche: Godot + Pixel-Art/Charakter (2 Suchen, 1 Clone) | installiert: godot-gdscript, create-game-assets (Quelle gamedev-skills, Apache-2.0, Scanner Pass) | Vorschlag: weitere der 79 Skills aus gleichem Repo (godot-animation, godot-tilemap, godot-2d-movement, game-feel, level-design, audio-design) + claude-dev-suite character-design (MIT) | Lehre: Repo mit Scanner-Pass + Sternen liefert gebündelt >> Einzelsuche
 2026-12-08 | Lauf 1d | installiert (Nutzer-Freigabe, über Tagesgrenze): godot-animation, godot-tilemap, godot-2d-movement, game-feel, level-design, audio-design (gamedev-skills, Apache-2.0) + character-design-2d (claude-dev-suite, MIT) | Lehre: rm -rf mit unquotierter Variable wird blockiert -> ${VAR:?} nutzen
+2026-12-08 | Lauf 1e | verbessert: Schritt 4b (Spiegelung nach claude-skills, Nutzerwunsch)

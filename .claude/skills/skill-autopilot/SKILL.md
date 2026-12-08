@@ -46,8 +46,11 @@ Max. **2 neue Skills pro Lauf**. In `.claude/skills/<name>/` ablegen, Quelle + C
 ### 4. Audit & Optimierung (Schwachstellen)
 Pro Lauf 1–2 vorhandene Skills (rotierend, älteste zuerst, inkl. dieser): prüfen auf unklare Description (muss mit „Use when…“ beginnen, keine Workflow-Zusammenfassung), veraltete Infos, Redundanz, Länge (>500 Zeilen kürzen), kaputte Skripte (ausführen), fehlende Fehlerbehandlung. Nach Fixes erneut prüfen. Auch die Suchstrategie selbst verbessern, wenn Läufe wenig Ertrag brachten (Log auswerten).
 
+### 4b. Spiegeln
+Nach Installationen/Verbesserungen: `add_repo` (contentcreatessanja-1312/claude-skills, access push), klonen nach `/home/user/claude-skills` (vorher `find . -maxdepth 1 -name '*:*'`), geänderte/neue Skills aus `.claude/skills/` (alle außer `skill-autopilot`) nach `skills/` kopieren, README-Liste aktualisieren, committen, auf `main` pushen. Entfernte Skills dort ebenfalls löschen (nur `"${VAR:?}"`-gesicherte Pfade). Schlägt add_repo/Push fehl: im Log vermerken, nicht umgehen.
+
 ### 5. Absichern
-- Änderungen nur in `.claude/skills/`; nie Settings, Hooks, Berechtigungen oder Secrets ändern.
+- Änderungen nur in `.claude/skills/` und im Spiegel-Repo `claude-skills` (nur dessen `skills/` und `README.md`); nie Settings, Hooks, Berechtigungen oder Secrets ändern.
 - Ein Commit pro Änderung, Message `autopilot: <was>`; auf Entwicklungsbranch pushen, kein PR/Merge.
 - Selbständerung dieser Datei: nur kleine, begründete Edits; Frontmatter-Format erhalten, Sicherheitsregeln (Schritt 2, 5) **nie** lockern.
 - Bei Unsicherheit: nicht installieren, im Log als „Vorschlag“ notieren.
