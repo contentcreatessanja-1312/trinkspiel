@@ -32,6 +32,9 @@ Täglicher Zyklus: **Profil lesen → Skills suchen → prüfen → installieren
 ### 1. Suchen (max. 3 Suchen/Lauf)
 Aus `profile.md` 2–3 Themen ableiten. Suche via `firecrawl_search` (`categories:["developer"]`, Query z.B. `SKILL.md <thema>`) oder `firecrawl_developer_search` mit `skills:"only"`; zusätzlich `SearchSkills`/`SearchMcpRegistry`/`SearchPlugins`. Bevorzuge: offizielle Anthropic-Repos, Repos mit vielen Stars, aktiv gepflegt (letzter Commit < 6 Monate). Verzeichnisse (skills.sh, skillsdirectory.com) zeigen Security-Audits: nur Grade A / alle Scanner „Pass“; jedes „Warn“ = ablehnen. Klone/„derived from“-Sammlungen mit vielen Near-Duplikaten ignorieren. Roh-URL nicht raten (404), sondern aus Suchergebnis/Repo-Tree ableiten.
 
+### 1b. Nutzer verstehen (jeder Lauf)
+Ziel: Claude versteht den Nutzer besser und setzt Wünsche treffsicherer um. 1) Suchthema „user preferences / memory / personalization / intent clarification“ fest einplanen (Skills zum Lernen von Vorlieben, Rückfragen-Disziplin, Memory). 2) `profile.md` pflegen: Abschnitte **Arbeitsstil**, **Vorlieben**, **Korrekturen/No-Gos**, **Stärken & Talente**, **Ziele**; nur belegte Beobachtungen (aus Sitzungen/Memory/Korrekturen), Datum dazu, keine Vermutungen. 3) Keine Zugangsdaten, Gesundheits-, Finanz- oder Dritt-Daten ins Profil. Das Profil bleibt privat (nie in Suchanfragen oder externe Dienste schreiben).
+
 ### 2. Prüfen (PFLICHT vor jeder Installation)
 Lies den **gesamten** Skill inkl. aller referenzierten Skripte (z.B. `scripts/*.py`); nicht gelesen = nicht installiert. Ablehnen bei:
 - Netzwerkzugriffe auf fremde Hosts, `curl|sh`, `eval`, Base64-Blobs, Obfuskation

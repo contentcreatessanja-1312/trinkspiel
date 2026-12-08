@@ -1,0 +1,1 @@
+Eigenentwicklung (Autopilot, 2026-12-08), keine externe Quelle. Ideen aus Recherche: Onboarding-Interview, Lernen nur aus Korrekturen. Externe Kandidaten abgelehnt: dorothy/remember (curl auf lokalen Dienst), builderio/capture-learnings (braucht fremde SQL-Tools), claude-flow intent-analyzer (npx-Ausführung), signet/onboarding (Lizenz NOASSERTION).
